@@ -29,6 +29,7 @@ jobs:
         run: |
           echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;29.0.14206865"
           echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> $GITHUB_ENV
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> $GITHUB_ENV
           sed -i '10i\
               ndkVersion = "29.0.14206865"' ${{ github.workspace }}/V2rayNG/app/build.gradle.kts
 
@@ -38,16 +39,28 @@ jobs:
       - name: Copy libhevtun
         run: cp -r ${{ github.workspace }}/libs ${{ github.workspace }}/V2rayNG/app
 
-      - name: Download libv2ray
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: 'AndroidLibXrayLite/go.mod'
+
+      # The pinned submodule is newer than the last published libv2ray and the app calls
+      # functions that only exist there, so the AAR is built from it instead of downloaded.
+      - name: Build libv2ray
         run: |
-          TAG=$(curl -sSL https://api.github.com/repos/2dust/AndroidLibXrayLite/releases/latest \
-            | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])")
-          echo "libv2ray tag: $TAG"
-          mkdir -p V2rayNG/app/libs
-          curl -sSL --retry 3 -o V2rayNG/app/libs/libv2ray.aar \
-            "https://github.com/2dust/AndroidLibXrayLite/releases/download/$TAG/libv2ray.aar"
-          ls -la V2rayNG/app/libs
-          test -s V2rayNG/app/libs/libv2ray.aar
+          export PATH=$PATH:$(go env GOPATH)/bin
+          go install golang.org/x/mobile/cmd/gomobile@latest
+          cd AndroidLibXrayLite
+          mkdir -p assets data
+          bash gen_assets.sh download
+          cp -v data/*.dat assets/ || true
+          gomobile init
+          go mod tidy
+          gomobile bind -v -androidapi 24 -trimpath -ldflags='-s -w -buildid= -checklinkname=0' ./
+          ls -la libv2ray*
+          mkdir -p ../V2rayNG/app/libs
+          cp libv2ray.aar ../V2rayNG/app/libs/
+          test -s ../V2rayNG/app/libs/libv2ray.aar
 
       - name: Setup Java
         uses: actions/setup-java@v4
