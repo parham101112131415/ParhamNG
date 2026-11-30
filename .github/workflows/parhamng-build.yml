@@ -40,14 +40,14 @@ jobs:
 
       - name: Download libv2ray
         run: |
-          pushd AndroidLibXrayLite
-          TAG=$(git describe --tags --abbrev=0)
-          popd
+          TAG=$(curl -sSL https://api.github.com/repos/2dust/AndroidLibXrayLite/releases/latest \
+            | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])")
           echo "libv2ray tag: $TAG"
           mkdir -p V2rayNG/app/libs
-          curl -sSL -o V2rayNG/app/libs/libv2ray.aar \
+          curl -sSL --retry 3 -o V2rayNG/app/libs/libv2ray.aar \
             "https://github.com/2dust/AndroidLibXrayLite/releases/download/$TAG/libv2ray.aar"
           ls -la V2rayNG/app/libs
+          test -s V2rayNG/app/libs/libv2ray.aar
 
       - name: Setup Java
         uses: actions/setup-java@v4
