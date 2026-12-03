@@ -11,6 +11,7 @@ import androidx.core.app.NotificationCompat
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.core.CoreServiceManager
+import com.v2ray.ang.core.TrafficMeter
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.extension.delay
 import com.v2ray.ang.extension.toSpeedString
@@ -64,6 +65,7 @@ object NotificationManager {
      * @param currentConfig The current profile configuration.
      */
     fun startSpeedNotification() {
+        TrafficMeter.reset()
         if (MmkvManager.decodeSettingsBool(AppConfig.PREF_SPEED_ENABLED) != true) return
         if (speedNotificationJob != null || CoreServiceManager.isRunning() == false) return
 
@@ -287,6 +289,10 @@ object NotificationManager {
             }
         }
 
+        // The core hands the counters out per query and resets them, so the session's own total is
+        // added up here and both the notification and the main screen read it.
+        TrafficMeter.add(proxyUplink + directUplink, proxyDownlink + directDownlink)
+
         val proxyTotal = proxyUplink + proxyDownlink
         val directTotal = directUplink + directDownlink
         val zeroSpeed = proxyTotal + directTotal == 0L
@@ -303,13 +309,12 @@ object NotificationManager {
                 directUplink / sinceLastQueryInSeconds,
                 directDownlink / sinceLastQueryInSeconds
             )
-            // ParhamNG: what has been used since the core came up, the way v2box shows it.
-            val uplinkTotal = proxyUplink + directUplink
-            val downlinkTotal = proxyDownlink + directDownlink
+            // ParhamNG: what has been used since the connection came up, the way v2box shows it.
+            val sessionTotals = TrafficMeter.totals.value
             text.append("\n")
             text.append(
-                "↑ ${uplinkTotal.toTrafficString()}   ↓ ${downlinkTotal.toTrafficString()}" +
-                    "   Σ ${(uplinkTotal + downlinkTotal).toTrafficString()}"
+                "↑ ${sessionTotals.uplink.toTrafficString()}   ↓ ${sessionTotals.downlink.toTrafficString()}" +
+                    "   Σ ${sessionTotals.sum.toTrafficString()}"
             )
             updateNotification(text.toString(), proxyTotal, directTotal)
         }

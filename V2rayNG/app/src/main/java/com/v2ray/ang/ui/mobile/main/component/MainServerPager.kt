@@ -63,7 +63,10 @@ import com.v2ray.ang.ui.mobile.compose.ItemDivider
 import com.v2ray.ang.ui.mobile.compose.ReorderableGridItem
 import com.v2ray.ang.ui.mobile.compose.ReorderableListItem
 import com.v2ray.ang.ui.mobile.compose.colorConfigType
+import com.v2ray.ang.ui.mobile.compose.GlassCardShape
+import com.v2ray.ang.ui.mobile.compose.LocalGlassBackdrop
 import com.v2ray.ang.ui.mobile.compose.colorPing
+import com.v2ray.ang.ui.mobile.compose.liquidGlassCard
 import com.v2ray.ang.ui.mobile.compose.colorPingGood
 import com.v2ray.ang.ui.mobile.compose.colorPingSlow
 import com.v2ray.ang.ui.mobile.compose.colorPingWarn
@@ -416,16 +419,26 @@ private fun ServerListItem(
     } else {
         null
     }
+    val glass = LocalGlassBackdrop.current
+    val rowSurface = if (glass != null) {
+        Modifier.liquidGlassCard(glass)
+    } else {
+        Modifier.background(
+            MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
+            GlassCardShape
+        )
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
+            .padding(horizontal = 8.dp, vertical = 3.dp)
+            .then(rowSurface)
             .semantics {
                 if (selectedStateDescription != null) {
                     stateDescription = selectedStateDescription
                 }
             }
-            .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f))
             .clickable { actions.select(row.guid) }
     ) {
         Box(

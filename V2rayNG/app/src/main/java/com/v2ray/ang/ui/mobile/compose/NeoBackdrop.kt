@@ -23,6 +23,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
 import kotlin.random.Random
 
 /**
@@ -43,8 +45,8 @@ private val VoidBlack = Color(0xFF0B0B0F)
 
 private const val SPARK_LIFE_MS = 550L
 private const val SPARK_COUNT = 9
-private const val EMBER_COUNT = 10
-private const val IDLE_STEP_MS = 66L
+private const val EMBER_COUNT = 6
+private const val IDLE_STEP_MS = 150L
 private const val BURST_STEP_MS = 16L
 
 private val SparkEase = CubicBezierEasing(0.1f, 0.7f, 0.3f, 1f)
@@ -54,6 +56,7 @@ private class TapSpark(val x: Float, val y: Float, val born: Long, val dx: Float
 @Composable
 fun NeoBackdrop(
     modifier: Modifier = Modifier,
+    backdrop: Backdrop? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
     val sparks = remember { mutableStateListOf<TapSpark>() }
@@ -107,7 +110,11 @@ fun NeoBackdrop(
                 }
             }
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
+        ) {
             drawNeoBackdrop(clock.longValue)
         }
         content()

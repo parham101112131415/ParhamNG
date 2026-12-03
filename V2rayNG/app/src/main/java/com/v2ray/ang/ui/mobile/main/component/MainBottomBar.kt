@@ -32,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import com.v2ray.ang.ui.mobile.compose.LocalGlassBackdrop
+import com.v2ray.ang.ui.mobile.compose.liquidGlassCapsule
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -115,7 +117,11 @@ fun MainBottomBar(
                         .matchParentSize()
                         .shadow(elevation = 3.dp, shape = CircleShape)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .then(
+                            LocalGlassBackdrop.current?.let { glass ->
+                                Modifier.liquidGlassCapsule(glass)
+                            } ?: Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        )
                         .clickable(onClick = { onAction(MainAction.TestCurrentServer) })
                 )
                 CompositionLocalProvider(LocalLayoutDirection provides textLayoutDirection) {

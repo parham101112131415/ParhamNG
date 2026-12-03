@@ -14,7 +14,8 @@ class AboutViewModel(application: Application) : BaseViewModel(application) {
         "v${BuildConfig.VERSION_NAME} ($libVersion)"
     }
 
-    val appIdText: String = BuildConfig.APPLICATION_ID
+    /** ParhamNG: the id under the previous owner's package name is not shown; it is his app. */
+    val appIdText: String = "ParhamNG"
 
     fun openSourceCodeUrl(context: Context) {
         Utils.openUri(context, AppConfig.APP_URL)

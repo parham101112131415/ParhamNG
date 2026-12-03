@@ -15,6 +15,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,13 +35,16 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.R
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.extension.toastError
 import com.v2ray.ang.vm.MainViewModel
 import com.v2ray.ang.ui.mobile.compose.LocalDarkTheme
+import com.v2ray.ang.ui.mobile.compose.LocalGlassBackdrop
 import com.v2ray.ang.ui.mobile.compose.NeoBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.v2ray.ang.ui.mobile.compose.QRCodeDialog
 import com.v2ray.ang.ui.mobile.compose.SubscriptionUpdateDialog
 import com.v2ray.ang.ui.mobile.main.MainAction
@@ -170,7 +174,10 @@ fun MainScreen(
         )
     }
 
-    NeoBackdrop {
+    val glassBackdrop = rememberLayerBackdrop { drawContent() }
+
+    NeoBackdrop(backdrop = glassBackdrop) {
+    CompositionLocalProvider(LocalGlassBackdrop provides glassBackdrop) {
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
@@ -288,6 +295,7 @@ fun MainScreen(
                     isRunning = isRunning,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
+                        .zIndex(2f)
                         .padding(bottom = bottomBarHeight + 4.dp)
                 )
                 MainBottomBar(
@@ -301,6 +309,7 @@ fun MainScreen(
                 )
             }
         }
+    }
     }
     }
 }
