@@ -1,6 +1,7 @@
 package com.v2ray.ang.ui.mobile.compose
 
 import android.os.SystemClock
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -15,30 +16,40 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.random.Random
 
 /**
  * ParhamNG: the app's own backdrop — a near-black field with a blood-red glow that slowly
- * breathes and drifts, embers rising through it, and a red spark burst wherever the screen is
- * touched. Taps are watched on the initial pass and never consumed, so every control under it
- * still gets its click.
+ * breathes and drifts, and a burst of nine sparks wherever the screen is touched.
+ *
+ * The burst is the click-spark effect Parham asked for: nine particles around the tap point,
+ * each flying 28–70 dp outwards and fading as it shrinks, every one carrying a radial gradient
+ * from a white-hot core through orange-red to transparent blood-red. Taps are read on the initial
+ * pass and never consumed, so every control under the backdrop still gets its own click.
+ *
+ * The glow is deliberately cheap: while no burst is running it is redrawn about 15 times a
+ * second, so swiping between the config tabs stays smooth.
  */
-private val EmberRed = Color(0xFFEE3A3A)
+private val BloodRed = Color(0xFFEE3A3A)
+private val SparkMid = Color(0xFFFF6E50)
 private val VoidBlack = Color(0xFF0B0B0F)
-private val SparkCore = Color(0xFFFFE3E3)
 
-private const val SPARK_LIFE_MS = 850L
-private const val EMBER_COUNT = 26
+private const val SPARK_LIFE_MS = 550L
+private const val SPARK_COUNT = 9
+private const val EMBER_COUNT = 10
+private const val IDLE_STEP_MS = 66L
+private const val BURST_STEP_MS = 16L
 
-private class TapSpark(val x: Float, val y: Float, val born: Long, val seed: Int)
+private val SparkEase = CubicBezierEasing(0.1f, 0.7f, 0.3f, 1f)
+
+private class TapSpark(val x: Float, val y: Float, val born: Long, val dx: Float, val dy: Float)
 
 @Composable
 fun NeoBackdrop(
@@ -49,11 +60,17 @@ fun NeoBackdrop(
     val clock = remember { mutableLongStateOf(SystemClock.uptimeMillis()) }
 
     LaunchedEffect(Unit) {
+        var last = 0L
         while (true) {
             withFrameNanos { }
             val now = SystemClock.uptimeMillis()
-            clock.longValue = now
-            if (sparks.isNotEmpty()) {
+            val bursting = sparks.isNotEmpty()
+            val step = if (bursting) BURST_STEP_MS else IDLE_STEP_MS
+            if (now - last >= step) {
+                last = now
+                clock.longValue = now
+            }
+            if (bursting) {
                 sparks.removeAll { now - it.born > SPARK_LIFE_MS }
             }
         }
@@ -69,14 +86,21 @@ fun NeoBackdrop(
                         if (event.type == PointerEventType.Press) {
                             val change = event.changes.firstOrNull()
                             if (change != null) {
-                                sparks.add(
-                                    TapSpark(
-                                        x = change.position.x,
-                                        y = change.position.y,
-                                        born = SystemClock.uptimeMillis(),
-                                        seed = sparks.size * 37 + 11
+                                val born = SystemClock.uptimeMillis()
+                                for (i in 0 until SPARK_COUNT) {
+                                    val angle =
+                                        (2.0 * PI * i / SPARK_COUNT) + Random.nextDouble() * 0.5
+                                    val distance = 28f + Random.nextFloat() * 42f
+                                    sparks.add(
+                                        TapSpark(
+                                            x = change.position.x,
+                                            y = change.position.y,
+                                            born = born,
+                                            dx = (cos(angle) * distance).toFloat(),
+                                            dy = (sin(angle) * distance).toFloat()
+                                        )
                                     )
-                                )
+                                }
                             }
                         }
                     }
@@ -105,8 +129,8 @@ private fun DrawScope.drawNeoBackdrop(now: Long) {
     drawRect(
         brush = Brush.radialGradient(
             colors = listOf(
-                EmberRed.copy(alpha = 0.20f + 0.10f * breathe),
-                EmberRed.copy(alpha = 0.06f + 0.03f * breathe),
+                BloodRed.copy(alpha = 0.18f + 0.09f * breathe),
+                BloodRed.copy(alpha = 0.05f + 0.03f * breathe),
                 Color.Transparent
             ),
             center = Offset(w * (0.5f + 0.16f * cos(t * 0.21f)), h * (0.30f + 0.10f * sin(t * 0.29f))),
@@ -115,7 +139,7 @@ private fun DrawScope.drawNeoBackdrop(now: Long) {
     )
     drawRect(
         brush = Brush.radialGradient(
-            colors = listOf(EmberRed.copy(alpha = 0.10f + 0.05f * breathe), Color.Transparent),
+            colors = listOf(BloodRed.copy(alpha = 0.09f + 0.04f * breathe), Color.Transparent),
             center = Offset(
                 w * (0.85f - 0.12f * sin(t * 0.17f)),
                 h * (0.85f - 0.08f * cos(t * 0.23f))
@@ -132,9 +156,9 @@ private fun DrawScope.drawNeoBackdrop(now: Long) {
         val y = h + 40f - travel
         val sway = sin(t * 0.7f + i) * 14f
         val fade = (1f - y / (h + 40f)).coerceIn(0f, 1f)
-        val radius = (1.1f + ((i * 17) % 10) / 10f * 1.4f) * density
+        val radius = (1.1f + ((i * 17) % 10) / 10f * 1.1f) * density
         drawCircle(
-            color = EmberRed.copy(alpha = 0.35f * fade),
+            color = BloodRed.copy(alpha = 0.30f * fade),
             radius = radius,
             center = Offset(laneX * w + sway * density, y)
         )
@@ -144,33 +168,28 @@ private fun DrawScope.drawNeoBackdrop(now: Long) {
 private fun DrawScope.drawTapSparks(sparks: List<TapSpark>, now: Long) {
     for (spark in sparks) {
         val life = ((now - spark.born).toFloat() / SPARK_LIFE_MS).coerceIn(0f, 1f)
-        val fade = 1f - life
-        val center = Offset(spark.x, spark.y)
+        val eased = SparkEase.transform(life)
+        val fade = 1f - eased
+        if (fade <= 0.02f) continue
 
+        val scale = 1f - 0.85f * eased
+        val radius = 3f * scale * density
+        if (radius < 0.3f) continue
+
+        val center = Offset(
+            spark.x + spark.dx * eased * density,
+            spark.y + spark.dy * eased * density
+        )
+        // white-hot core, orange-red middle, transparent blood-red edge
         drawCircle(
-            color = EmberRed.copy(alpha = 0.75f * fade),
-            radius = (10f + 62f * life) * density,
+            brush = Brush.radialGradient(
+                colors = listOf(Color.White, SparkMid.copy(alpha = 0.95f), BloodRed.copy(alpha = 0f)),
+                center = center,
+                radius = radius
+            ),
+            radius = radius,
             center = center,
-            style = Stroke(width = (3.5f * fade + 0.6f) * density)
+            alpha = fade
         )
-        drawCircle(
-            color = SparkCore.copy(alpha = 0.9f * fade),
-            radius = (7f * fade + 1f) * density,
-            center = center
-        )
-        for (ray in 0 until 8) {
-            val angle = (PI / 4.0 * ray + spark.seed * 0.13).toFloat()
-            val dx = cos(angle)
-            val dy = sin(angle)
-            val inner = (14f + 40f * life) * density
-            val outer = (26f + 76f * life) * density
-            drawLine(
-                color = EmberRed.copy(alpha = 0.85f * fade),
-                start = Offset(center.x + dx * inner, center.y + dy * inner),
-                end = Offset(center.x + dx * outer, center.y + dy * outer),
-                strokeWidth = (2.6f * fade + 0.4f) * density,
-                cap = StrokeCap.Round
-            )
-        }
     }
 }

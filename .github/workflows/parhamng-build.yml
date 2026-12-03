@@ -12,6 +12,12 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      RUST_TOOLCHAIN: "stable"
+      GO_VERSION: "1.26"
+      # Parham's phone is arm64, and the Aether core's Rust build is the long pole of this job:
+      # only that ABI is built here.
+      ONLY_ABI: "arm64-v8a"
 
     steps:
       - name: Checkout code
@@ -23,29 +29,89 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platforms;android-37.0 build-tools;37.0.0 platform-tools'
+          packages: 'platforms;android-37.1 build-tools;37.0.0 platform-tools'
+
+      - name: Limit the Aether build to arm64
+        run: sed -i 's/^ABIS="armeabi-v7a arm64-v8a x86_64"$/ABIS="arm64-v8a"/' compile-aether.sh
 
       - name: Install NDK
         run: |
-          echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;29.0.14206865"
-          echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> $GITHUB_ENV
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> $GITHUB_ENV
+          echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --channel=0 --install "ndk;30.0.16248370"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> $GITHUB_ENV
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> $GITHUB_ENV
           sed -i '10i\
-              ndkVersion = "29.0.14206865"' ${{ github.workspace }}/V2rayNG/app/build.gradle.kts
+              ndkVersion = "30.0.16248370"' ${{ github.workspace }}/V2rayNG/app/build.gradle.kts
+
+      - name: Restore cached libhevtun
+        id: cache-libhevtun-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/libs
+          key: libhevtun-${{ runner.os }}-${{ env.NDK_HOME }}-${{ hashFiles('compile-hevtun.sh') }}
 
       - name: Build libhevtun
+        if: steps.cache-libhevtun-restore.outputs.cache-hit != 'true'
         run: bash compile-hevtun.sh
 
-      - name: Copy libhevtun
-        run: cp -r ${{ github.workspace }}/libs ${{ github.workspace }}/V2rayNG/app
+      - name: Save libhevtun
+        if: steps.cache-libhevtun-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/libs
+          key: libhevtun-${{ runner.os }}-${{ env.NDK_HOME }}-${{ hashFiles('compile-hevtun.sh') }}
+
+      - name: Install Rust
+        id: rust-toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: aarch64-linux-android
+
+      - name: Restore cached libaether
+        id: cache-libaether-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/libs-aether
+          key: libaether-${{ runner.os }}-${{ env.NDK_HOME }}-${{ steps.rust-toolchain.outputs.cachekey }}-${{ hashFiles('compile-aether.sh') }}
+
+      - name: Build libaether
+        if: steps.cache-libaether-restore.outputs.cache-hit != 'true'
+        run: bash compile-aether.sh
+
+      - name: Save libaether
+        if: steps.cache-libaether-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/libs-aether
+          key: libaether-${{ runner.os }}-${{ env.NDK_HOME }}-${{ steps.rust-toolchain.outputs.cachekey }}-${{ hashFiles('compile-aether.sh') }}
 
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: 'AndroidLibXrayLite/go.mod'
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
 
-      # The pinned submodule is newer than the last published libv2ray and the app calls
-      # functions that only exist there, so the AAR is built from it instead of downloaded.
+      # The Aether core runs Psiphon as a program of its own, shipped beside the core.
+      - name: Build the Psiphon client
+        run: bash compile-psiphon.sh
+
+      # Tor bridges run through lyrebird, also shipped beside the core.
+      - name: Build the pluggable transport
+        run: bash compile-pt.sh
+
+      - name: Stage the native libraries
+        run: |
+          cp -r ${{ github.workspace }}/libs ${{ github.workspace }}/V2rayNG/app
+          cp -r ${{ github.workspace }}/libs-aether/. ${{ github.workspace }}/V2rayNG/app/libs/
+          cp -r ${{ github.workspace }}/libs-psiphon/. ${{ github.workspace }}/V2rayNG/app/libs/
+          cp -r ${{ github.workspace }}/libs-pt/. ${{ github.workspace }}/V2rayNG/app/libs/
+          ls -la ${{ github.workspace }}/V2rayNG/app/libs/arm64-v8a/
+
+      - name: Fetch the Psiphon server list
+        run: bash fetch-psiphon-servers.sh
+
+      # The pinned AndroidLibXrayLite submodule is newer than any published libv2ray and the app
+      # calls functions that only exist there, so the AAR is built from it here.
       - name: Build libv2ray
         run: |
           export PATH=$PATH:$(go env GOPATH)/bin
@@ -73,7 +139,23 @@ jobs:
           cd ${{ github.workspace }}/V2rayNG
           echo "sdk.dir=${ANDROID_HOME}" > local.properties
           chmod 755 gradlew
-          ./gradlew assemblePlaystoreRelease --no-daemon --stacktrace
+          ./gradlew assemblePlaystoreRelease -PABI_FILTERS=${ONLY_ABI} --no-daemon --stacktrace
+
+      - name: Check the Aether core is inside the APK
+        run: |
+          status=0
+          for apk in ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/*/release/*.apk; do
+            entries=$(unzip -Z1 "$apk" | grep '^lib/' || true)
+            echo "$(basename "$apk"):"
+            echo "$entries" | sed 's/^/  /'
+            for lib in libaether.so libpsiphon-tunnel-core.so liblyrebird.so; do
+              if ! echo "$entries" | grep -qx "lib/arm64-v8a/$lib"; then
+                echo "::error::$(basename "$apk") lacks lib/arm64-v8a/$lib"
+                status=1
+              fi
+            done
+          done
+          exit $status
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

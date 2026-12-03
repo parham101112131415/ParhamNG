@@ -74,6 +74,9 @@ private val DarkColor = ParhamNGColors
 
 // Semantic Colors
 val colorPing = Color(0xFFB4B4C0) // Gray
+val colorPingGood = Color(0xFF3DDC84) // Green: under 300 ms
+val colorPingWarn = Color(0xFFF2C744) // Yellow: 300-500 ms
+val colorPingSlow = Color(0xFFFF8A3D) // Orange: over 500 ms
 val colorPingRed = Color(0xFFEE3A3A) // Blood Red
 val colorConfigType = Color(0xFFEE3A3A) // Blood Red
 val colorFabActive = Color(0xFFEE3A3A) // Blood Red

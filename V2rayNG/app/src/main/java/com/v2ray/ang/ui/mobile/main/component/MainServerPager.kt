@@ -64,6 +64,9 @@ import com.v2ray.ang.ui.mobile.compose.ReorderableGridItem
 import com.v2ray.ang.ui.mobile.compose.ReorderableListItem
 import com.v2ray.ang.ui.mobile.compose.colorConfigType
 import com.v2ray.ang.ui.mobile.compose.colorPing
+import com.v2ray.ang.ui.mobile.compose.colorPingGood
+import com.v2ray.ang.ui.mobile.compose.colorPingSlow
+import com.v2ray.ang.ui.mobile.compose.colorPingWarn
 import com.v2ray.ang.ui.mobile.compose.colorPingRed
 import com.v2ray.ang.ui.mobile.compose.verticalScrollbar
 import com.v2ray.ang.ui.mobile.main.MainAction
@@ -422,6 +425,7 @@ private fun ServerListItem(
                     stateDescription = selectedStateDescription
                 }
             }
+            .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f))
             .clickable { actions.select(row.guid) }
     ) {
         Box(
@@ -517,7 +521,12 @@ private fun ServerListItem(
                 Text(
                     testResult,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (row.testDelayMillis < 0L) colorPingRed else colorPing,
+                    color = when {
+                        row.testDelayMillis < 0L -> colorPingRed
+                        row.testDelayMillis < 300L -> colorPingGood
+                        row.testDelayMillis < 500L -> colorPingWarn
+                        else -> colorPingSlow
+                    },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

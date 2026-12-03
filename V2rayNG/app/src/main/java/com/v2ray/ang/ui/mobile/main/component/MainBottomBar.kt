@@ -132,6 +132,7 @@ fun MainBottomBar(
                         var fontSizeSp by remember(displayText) { mutableFloatStateOf(TEXT_MAX_SP) }
                         Text(
                             text = displayText,
+                            color = Color(0xFFEDEDF2),
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontSize = fontSizeSp.sp,
                                 lineHeight = (fontSizeSp * TEXT_LINE_HEIGHT_FACTOR).sp,
