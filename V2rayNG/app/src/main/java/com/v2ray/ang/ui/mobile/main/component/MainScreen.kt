@@ -278,12 +278,18 @@ fun MainScreen(
                                 start = 0.dp,
                                 top = 0.dp,
                                 end = 0.dp,
-                                bottom = bottomBarHeight + 8.dp
+                                bottom = bottomBarHeight + 40.dp
                             )
                         )
                     }
                 }
             }
+                MainTrafficTotals(
+                    isRunning = isRunning,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = bottomBarHeight + 4.dp)
+                )
                 MainBottomBar(
                     displayText = displayText,
                     isRunning = isRunning,

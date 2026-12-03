@@ -14,6 +14,7 @@ import com.v2ray.ang.core.CoreServiceManager
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.extension.delay
 import com.v2ray.ang.extension.toSpeedString
+import com.v2ray.ang.extension.toTrafficString
 import com.v2ray.ang.helper.NotificationHelper
 import com.v2ray.ang.ui.mobile.main.MainActivity
 import com.v2ray.ang.util.LogUtil
@@ -301,6 +302,14 @@ object NotificationManager {
                 text, AppConfig.TAG_DIRECT,
                 directUplink / sinceLastQueryInSeconds,
                 directDownlink / sinceLastQueryInSeconds
+            )
+            // ParhamNG: what has been used since the core came up, the way v2box shows it.
+            val uplinkTotal = proxyUplink + directUplink
+            val downlinkTotal = proxyDownlink + directDownlink
+            text.append("\n")
+            text.append(
+                "↑ ${uplinkTotal.toTrafficString()}   ↓ ${downlinkTotal.toTrafficString()}" +
+                    "   Σ ${(uplinkTotal + downlinkTotal).toTrafficString()}"
             )
             updateNotification(text.toString(), proxyTotal, directTotal)
         }
