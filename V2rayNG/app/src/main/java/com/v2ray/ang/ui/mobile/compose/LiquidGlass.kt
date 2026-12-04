@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
@@ -25,27 +25,27 @@ import com.kyant.backdrop.effects.vibrancy
  * the screen samples the same recording. On devices without the AGSL shader the library degrades
  * to blur + vibrancy rather than crashing.
  */
-val LocalGlassBackdrop = compositionLocalOf<Backdrop?> { null }
+val LocalGlassBackdrop = compositionLocalOf<LayerBackdrop?> { null }
 
 val GlassCardShape = RoundedCornerShape(26.dp)
 val GlassCapsuleShape = RoundedCornerShape(percent = 50)
 
 /** Card / panel glass — the one the config rows and sheets wear. */
 fun Modifier.liquidGlassCard(
-    backdrop: Backdrop,
+    backdrop: LayerBackdrop,
     shape: Shape = GlassCardShape,
     tintAlpha: Float = 0.12f
 ): Modifier = liquidGlass(backdrop, shape, tintAlpha, blurRadius = 4.dp, lensDepth = 16.dp, lensCurve = 32.dp)
 
 /** Capsule glass — buttons and bars. */
 fun Modifier.liquidGlassCapsule(
-    backdrop: Backdrop,
+    backdrop: LayerBackdrop,
     shape: Shape = GlassCapsuleShape,
     tintAlpha: Float = 0.14f
 ): Modifier = liquidGlass(backdrop, shape, tintAlpha, blurRadius = 2.dp, lensDepth = 12.dp, lensCurve = 24.dp)
 
 fun Modifier.liquidGlass(
-    backdrop: Backdrop,
+    backdrop: LayerBackdrop,
     shape: Shape,
     tintAlpha: Float = 0.12f,
     blurRadius: Dp = 4.dp,

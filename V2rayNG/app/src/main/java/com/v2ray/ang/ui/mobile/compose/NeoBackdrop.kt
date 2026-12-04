@@ -23,7 +23,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import kotlin.random.Random
 
@@ -56,7 +56,7 @@ private class TapSpark(val x: Float, val y: Float, val born: Long, val dx: Float
 @Composable
 fun NeoBackdrop(
     modifier: Modifier = Modifier,
-    backdrop: Backdrop? = null,
+    backdrop: LayerBackdrop? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
     val sparks = remember { mutableStateListOf<TapSpark>() }
