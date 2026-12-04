@@ -27,7 +27,9 @@ import com.v2ray.ang.extension.toTrafficString
 fun MainTrafficTotals(isRunning: Boolean, modifier: Modifier = Modifier) {
     val totals by TrafficMeter.totals.collectAsState()
 
-    if (!isRunning) return
+    // While nothing is connected and nothing has been used there is nothing to show; the moment
+    // either is true the figure is on screen, whatever the notification is doing.
+    if (!isRunning && totals.sum == 0L) return
     val uplink = totals.uplink
     val downlink = totals.downlink
 

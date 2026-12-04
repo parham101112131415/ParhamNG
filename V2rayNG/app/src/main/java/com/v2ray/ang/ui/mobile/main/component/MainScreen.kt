@@ -174,10 +174,7 @@ fun MainScreen(
         )
     }
 
-    val glassBackdrop = rememberLayerBackdrop { drawContent() }
-
-    NeoBackdrop(backdrop = glassBackdrop) {
-    CompositionLocalProvider(LocalGlassBackdrop provides glassBackdrop) {
+    NeoBackdrop {
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {

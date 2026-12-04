@@ -117,11 +117,7 @@ fun MainBottomBar(
                         .matchParentSize()
                         .shadow(elevation = 3.dp, shape = CircleShape)
                         .clip(CircleShape)
-                        .then(
-                            LocalGlassBackdrop.current?.let { glass ->
-                                Modifier.liquidGlassCapsule(glass)
-                            } ?: Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                        )
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .clickable(onClick = { onAction(MainAction.TestCurrentServer) })
                 )
                 CompositionLocalProvider(LocalLayoutDirection provides textLayoutDirection) {
