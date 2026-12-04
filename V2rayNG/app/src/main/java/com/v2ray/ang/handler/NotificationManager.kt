@@ -65,7 +65,7 @@ object NotificationManager {
      * @param currentConfig The current profile configuration.
      */
     fun startSpeedNotification() {
-        TrafficMeter.reset()
+        TrafficMeter.start()
         if (MmkvManager.decodeSettingsBool(AppConfig.PREF_SPEED_ENABLED) != true) return
         if (speedNotificationJob != null || CoreServiceManager.isRunning() == false) return
 
@@ -288,10 +288,6 @@ object NotificationManager {
                 }
             }
         }
-
-        // The core hands the counters out per query and resets them, so the session's own total is
-        // added up here and both the notification and the main screen read it.
-        TrafficMeter.add(proxyUplink + directUplink, proxyDownlink + directDownlink)
 
         val proxyTotal = proxyUplink + proxyDownlink
         val directTotal = directUplink + directDownlink

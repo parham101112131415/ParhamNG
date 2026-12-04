@@ -45,8 +45,8 @@ private val VoidBlack = Color(0xFF0B0B0F)
 
 private const val SPARK_LIFE_MS = 550L
 private const val SPARK_COUNT = 9
-private const val EMBER_COUNT = 6
-private const val IDLE_STEP_MS = 150L
+private const val EMBER_COUNT = 0
+private const val IDLE_STEP_MS = 250L
 private const val BURST_STEP_MS = 16L
 
 private val SparkEase = CubicBezierEasing(0.1f, 0.7f, 0.3f, 1f)
@@ -136,8 +136,8 @@ private fun DrawScope.drawNeoBackdrop(now: Long) {
     drawRect(
         brush = Brush.radialGradient(
             colors = listOf(
-                BloodRed.copy(alpha = 0.18f + 0.09f * breathe),
-                BloodRed.copy(alpha = 0.05f + 0.03f * breathe),
+                BloodRed.copy(alpha = 0.26f + 0.12f * breathe),
+                BloodRed.copy(alpha = 0.09f + 0.05f * breathe),
                 Color.Transparent
             ),
             center = Offset(w * (0.5f + 0.16f * cos(t * 0.21f)), h * (0.30f + 0.10f * sin(t * 0.29f))),

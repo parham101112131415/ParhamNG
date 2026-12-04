@@ -113,6 +113,11 @@ class MainViewModel(
     )
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
+    // ParhamNG: the session's traffic total is counted for as long as the app lives.
+    init {
+        TrafficMeter.start()
+    }
+
     // ---------- Keyword filtering ----------
     private var filterJob: Job? = null
 

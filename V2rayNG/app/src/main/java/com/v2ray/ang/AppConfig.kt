@@ -176,7 +176,7 @@ object AppConfig {
     )
 
     /** PattNG: the author's ID the Donate dialog shows below the wallets, a link to the author's Telegram. */
-    const val AUTHOR_ID = "@patterniha"
+    const val AUTHOR_ID = "@par1234mehr"
     const val AUTHOR_TELEGRAM_URL = "https://t.me/par1234mehr"
 
     const val DELAY_TEST_URL = "https://www.gstatic.com/generate_204"

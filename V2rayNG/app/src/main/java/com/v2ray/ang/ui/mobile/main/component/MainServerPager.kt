@@ -432,7 +432,6 @@ private fun ServerListItem(
         modifier = Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .padding(horizontal = 8.dp, vertical = 3.dp)
             .then(rowSurface)
             .semantics {
                 if (selectedStateDescription != null) {
