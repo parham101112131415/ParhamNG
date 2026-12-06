@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.shape.CircleShape
@@ -91,16 +93,23 @@ fun MainDrawerContent(drawerState: DrawerState, onNavigate: (MainDestination) ->
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    // PattNG: full-color circular logo, no dark-mode tint (tinting a photo logo
-                    // would flatten it into a white disc)
-                    Image(
-                        painter = painterResource(R.drawable.ic_pattng_logo),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
+                    // ParhamNG: full-color circular logo. The art is cropped slightly larger than
+                    // the circle and then clipped, so none of its own square corners can show as a
+                    // flat edge at the top or bottom — the ring stays round all the way round.
+                    Box(
                         modifier = Modifier
                             .size(120.dp)
                             .clip(CircleShape)
-                    )
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.ic_pattng_logo),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer(scaleX = 1.14f, scaleY = 1.14f)
+                        )
+                    }
                     Text(
                         text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.titleLarge,

@@ -70,6 +70,7 @@ import com.v2ray.ang.ui.mobile.compose.GlassCardShape
 import com.v2ray.ang.ui.mobile.compose.LocalGlassBackdrop
 import com.v2ray.ang.ui.mobile.compose.colorPing
 import com.v2ray.ang.ui.mobile.compose.liquidGlassCard
+import com.v2ray.ang.ui.mobile.compose.liquidGlassRow
 import com.v2ray.ang.ui.mobile.compose.colorPingGood
 import com.v2ray.ang.ui.mobile.compose.colorPingSlow
 import com.v2ray.ang.ui.mobile.compose.colorPingWarn
@@ -422,12 +423,20 @@ private fun ServerListItem(
     } else {
         null
     }
-    // ParhamNG: a soft panel, not a slab — the backdrop glows through it and no hard black
-    // rectangle sits behind the row. The refracting lens stays on the bars, where it is cheap.
-    val rowShape = RoundedCornerShape(18.dp)
+    // ParhamNG: a soft glass panel, not a slab. The frosted glass (vibrancy + blur, no lens) is
+    // clipped to the row's own rounded shape, so the corners stay smooth and no hairline border
+    // reads as a hard edge. The refracting lens stays on the bars, where it is cheap.
+    val rowShape = RoundedCornerShape(22.dp)
+    val glassBackdrop = LocalGlassBackdrop.current
     val rowSurface = Modifier
-        .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.22f), rowShape)
-        .border(1.dp, Color.White.copy(alpha = 0.07f), rowShape)
+        .clip(rowShape)
+        .then(
+            if (glassBackdrop != null) {
+                Modifier.liquidGlassRow(glassBackdrop, rowShape)
+            } else {
+                Modifier.background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.22f), rowShape)
+            }
+        )
     Row(
         modifier = Modifier
             .fillMaxWidth()

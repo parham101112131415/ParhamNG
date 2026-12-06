@@ -252,58 +252,28 @@ object NotificationManager {
      */
     private fun updateSpeedNotificationOnce(lastZeroSpeed: Boolean): Boolean {
         val queryTime = System.currentTimeMillis()
-        val sinceLastQueryIn = (queryTime - lastQueryTime)
 
-        // If the query interval is too short, skip this round to avoid excessive CPU usage
-        if (sinceLastQueryIn < QUERY_INTERVAL_MS) {
-            LogUtil.w(AppConfig.TAG, "Query interval too short: ${sinceLastQueryIn}ms, skipping")
-            lastQueryTime = queryTime
-            return lastZeroSpeed
-        }
-        val sinceLastQueryInSeconds = sinceLastQueryIn / 1000.0
-
-        var proxyUplink = 0L
-        var proxyDownlink = 0L
-        var directUplink = 0L
-        var directDownlink = 0L
-
-        CoreServiceManager.queryAllOutboundTrafficStats().forEach { stat ->
-            when {
-                // PattNG: the Aether core's tunnel, the traffic of the outbound that dials it a second time.
-                stat.tag == AppConfig.TAG_EXIT_NODE -> Unit
-
-                stat.tag == AppConfig.TAG_DIRECT -> {
-                    when (stat.direction) {
-                        AppConfig.UPLINK -> directUplink += stat.value
-                        AppConfig.DOWNLINK -> directDownlink += stat.value
-                    }
-                }
-
-                // Accumulate stats for all proxy outbounds (including custom subscription tags)
-                stat.tag != AppConfig.TAG_BLOCKED -> {
-                    when (stat.direction) {
-                        AppConfig.UPLINK -> proxyUplink += stat.value
-                        AppConfig.DOWNLINK -> proxyDownlink += stat.value
-                    }
-                }
-            }
-        }
-
-        val proxyTotal = proxyUplink + proxyDownlink
-        val directTotal = directUplink + directDownlink
+        // The meter (which lives in this process) is the only reader of the core's counters; here
+        // we paint what it measured. Reading the counters here as well used to steal the bytes it
+        // was counting, which is why the speed line showed a few KB/s on a busy connection.
+        val proxy = TrafficMeter.proxyRates.value
+        val direct = TrafficMeter.directRates.value
+        val proxyTotal = TrafficMeter.lastProxyDelta
+        val directTotal = TrafficMeter.lastDirectDelta
         val zeroSpeed = proxyTotal + directTotal == 0L
+
         if (!zeroSpeed || !lastZeroSpeed) {
             val text = StringBuilder()
             appendSpeedString(
                 text, AppConfig.TAG_PROXY,
-                proxyUplink / sinceLastQueryInSeconds,
-                proxyDownlink / sinceLastQueryInSeconds
+                proxy.upPerSec.toDouble(),
+                proxy.downPerSec.toDouble()
             )
 
             appendSpeedString(
                 text, AppConfig.TAG_DIRECT,
-                directUplink / sinceLastQueryInSeconds,
-                directDownlink / sinceLastQueryInSeconds
+                direct.upPerSec.toDouble(),
+                direct.downPerSec.toDouble()
             )
             // ParhamNG: what has been used since the connection came up, the way v2box shows it.
             val sessionTotals = TrafficMeter.totals.value

@@ -756,7 +756,7 @@
     <string name="aether_custom_exit_node_selected">Một balancer hoặc observatory của cấu hình này chọn các outbound có thẻ bắt đầu bằng %1$s, trong đó có cả exit-node, outbound mà lõi Aether dùng để kết nối ra ngoài; hãy đổi selector đó</string>
     <string name="aether_custom_invalid_command">aetherCommand phải là dòng lệnh của lõi Aether ở dạng văn bản, với địa chỉ lắng nghe đặt sau --bind: %1$s</string>
     <string name="title_aether_core">Lõi Aether</string>
-    <string name="summary_aether_core">Trình khách WARP của CluvexStudio, đi kèm theo giấy phép AGPL-3.0. Nhấn để mở mã nguồn.</string>
+    <string name="summary_aether_core">Trình khách WARP của ParhamNG, đi kèm theo giấy phép AGPL-3.0. Nhấn để mở mã nguồn.</string>
     <string-array name="aether_scan_entries">
         <item>Siêu tốc</item>
         <item>Cân bằng</item>

@@ -44,6 +44,27 @@ fun Modifier.liquidGlassCapsule(
     tintAlpha: Float = 0.14f
 ): Modifier = liquidGlass(backdrop, shape, tintAlpha, blurRadius = 2.dp, lensDepth = 12.dp, lensCurve = 24.dp)
 
+/**
+ * Row glass — the config list wears this. Vibrancy and blur only: the frosted look without the
+ * refracting lens, which is what made a long list stutter. Cheap enough for every row on screen.
+ */
+fun Modifier.liquidGlassRow(
+    backdrop: LayerBackdrop,
+    shape: Shape = RoundedCornerShape(22.dp),
+    tintAlpha: Float = 0.10f,
+    blurRadius: Dp = 6.dp
+): Modifier = drawBackdrop(
+    backdrop = backdrop,
+    shape = { shape },
+    effects = {
+        vibrancy()
+        blur(blurRadius.toPx())
+    },
+    onDrawSurface = {
+        drawRect(Color.White.copy(alpha = tintAlpha))
+    }
+)
+
 fun Modifier.liquidGlass(
     backdrop: LayerBackdrop,
     shape: Shape,

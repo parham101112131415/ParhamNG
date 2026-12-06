@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.v2ray.ang.core.TrafficMeter
+import com.v2ray.ang.core.TrafficMirror
 import com.v2ray.ang.extension.toTrafficString
 
 /**
@@ -25,7 +25,8 @@ import com.v2ray.ang.extension.toTrafficString
  */
 @Composable
 fun MainTrafficTotals(isRunning: Boolean, modifier: Modifier = Modifier) {
-    val totals by TrafficMeter.totals.collectAsState()
+    val snapshot by TrafficMirror.snapshot.collectAsState()
+    val totals = TrafficMirror.Snapshot(uplink = snapshot.uplink, downlink = snapshot.downlink)
 
     // While nothing is connected and nothing has been used there is nothing to show; the moment
     // either is true the figure is on screen, whatever the notification is doing.

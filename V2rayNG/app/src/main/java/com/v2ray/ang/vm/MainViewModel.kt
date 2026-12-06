@@ -52,7 +52,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import com.v2ray.ang.core.TrafficMeter
+import com.v2ray.ang.core.TrafficMirror
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -114,9 +114,10 @@ class MainViewModel(
     )
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
-    // ParhamNG: the session's traffic total is counted for as long as the app lives.
+    // ParhamNG: the meter belongs to the service process (it is the only reader of the core's
+    // resetting counters); the screen mirrors it, and must never query the core itself.
     init {
-        TrafficMeter.start()
+        TrafficMirror.start()
     }
 
     // ---------- Keyword filtering ----------
