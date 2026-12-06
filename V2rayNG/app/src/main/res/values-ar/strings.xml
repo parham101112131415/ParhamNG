@@ -766,7 +766,7 @@
     <string name="aether_custom_exit_node_selected">يختار موازن أو مرصد في هذا الإعداد المنافذ الصادرة التي تبدأ وسومها بـ %1$s، وهذا يشمل exit-node، المنفذ الصادر الذي تتصل عبره نواة Aether بالخارج؛ غيّر ذلك المحدِّد</string>
     <string name="aether_custom_invalid_command">يجب أن يكون aetherCommand سطر أوامر نواة Aether كنص، مع عنوان الاستماع بعد --bind: %1$s</string>
     <string name="title_aether_core">نواة Aether</string>
-    <string name="summary_aether_core">عميل WARP من CluvexStudio مضمّن بموجب رخصة AGPL-3.0. انقر لفتح الشيفرة المصدرية.</string>
+    <string name="summary_aether_core">عميل WARP من ParhamNG مضمّن بموجب رخصة AGPL-3.0. انقر لفتح الشيفرة المصدرية.</string>
     <string-array name="aether_scan_entries">
         <item>توربو</item>
         <item>متوازن</item>

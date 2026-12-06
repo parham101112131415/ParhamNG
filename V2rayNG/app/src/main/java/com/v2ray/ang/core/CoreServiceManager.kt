@@ -472,7 +472,7 @@ object CoreServiceManager {
         if (networkMonitor != null) return
 
         val connectivity = service.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
-        // PattNG: the name alone, so that a monitor left registered does not keep the service alive.
+        // ParhamNG: the name alone, so that a monitor left registered does not keep the service alive.
         val runMode = service.javaClass.simpleName
         networkMonitor = NetworkMonitor(
             connectivity = connectivity,
@@ -497,7 +497,7 @@ object CoreServiceManager {
 
     /**
      * Restarts the core in place after the upstream network changed: the service, the notification
-     * and the VPN interface all stay up, so nothing of this is visible. PattNG: it runs once
+     * and the VPN interface all stay up, so nothing of this is visible. ParhamNG: it runs once
      * [claimReload] has claimed the reload, and ends it.
      *
      * The config is rebuilt on purpose, outbound server domains are resolved while building it and
@@ -686,7 +686,7 @@ object CoreServiceManager {
                 country = null,
                 ipAddress = null,
             )
-            // PattNG: a core that stopped meanwhile gets no IP lookup either; return@withContext alone went on to it.
+            // ParhamNG: a core that stopped meanwhile gets no IP lookup either; return@withContext alone went on to it.
             val delivered = withContext(Dispatchers.Main.immediate) {
                 if (isRunning()) {
                     MessageHelper.sendMsg2UI(service, AppConfig.MSG_MEASURE_DELAY_RESULT, initialResult, requestId)

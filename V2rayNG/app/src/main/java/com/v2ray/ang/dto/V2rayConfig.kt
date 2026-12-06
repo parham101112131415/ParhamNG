@@ -214,7 +214,7 @@ data class V2rayConfig(
                 var addressPortStrategy: String? = null,
                 var happyEyeballs: HappyEyeballsBean? = null,
                 var dialMode: String? = null,
-                // PattNG: milliseconds, after dialMode (TcpUserTimeoutRule)
+                // ParhamNG: milliseconds, after dialMode (TcpUserTimeoutRule)
                 var tcpUserTimeout: Int? = null,
             )
 
@@ -233,7 +233,7 @@ data class V2rayConfig(
                 val maxVersion: String? = null,
                 val preferServerCipherSuites: Boolean? = null,
                 val cipherSuites: String? = null,
-                // PattNG: curvePreferences and enableSessionResumption follow cipherSuites, as in the editor and the links
+                // ParhamNG: curvePreferences and enableSessionResumption follow cipherSuites, as in the editor and the links
                 val curvePreferences: List<String>? = null,
                 val enableSessionResumption: Boolean? = null,
                 val fingerprint: String? = null,
@@ -241,7 +241,7 @@ data class V2rayConfig(
                 val disableSystemRoot: Boolean? = null,
                 var echConfigList: String? = null,
                 var echSockopt: SockoptBean? = null,
-                // PattNG: the profile's ECH outbound as written, which EchOutbound.serialize checks, links and
+                // ParhamNG: the profile's ECH outbound as written, which EchOutbound.serialize checks, links and
                 // appends; never serialized
                 @Transient var echOutbound: String? = null,
                 var verifyPeerCertByName: String? = null,
@@ -382,7 +382,7 @@ data class V2rayConfig(
         )
 
         /**
-         * PattNG: the JSON of a custom outbound, as its profile stores it, that this outbound was read from. It goes
+         * ParhamNG: the JSON of a custom outbound, as its profile stores it, that this outbound was read from. It goes
          * into the configuration in place of this outbound's JSON, with what the app changed on this outbound, see
          * CustomOutboundFmt.asWritten. Never serialized.
          */

@@ -759,7 +759,7 @@
     <string name="aether_custom_exit_node_selected">Bu konfiqurasiyanın balanslaşdırıcısı və ya observatory-si tag-ları %1$s ilə başlayan çıxışları seçir; bura Aether nüvəsinin xaricə qoşulduğu exit-node çıxışı da daxildir; həmin seçicini dəyişin</string>
     <string name="aether_custom_invalid_command">aetherCommand Aether nüvəsinin əmr sətri olmalıdır, mətn kimi, dinlədiyi ünvan isə --bind-dan sonra gəlməlidir: %1$s</string>
     <string name="title_aether_core">Aether nüvəsi</string>
-    <string name="summary_aether_core">CluvexStudio-nun WARP müştərisi, AGPL-3.0 lisenziyası ilə daxil edilib. Mənbə kodunu açmaq üçün toxunun.</string>
+    <string name="summary_aether_core">ParhamNG-nun WARP müştərisi, AGPL-3.0 lisenziyası ilə daxil edilib. Mənbə kodunu açmaq üçün toxunun.</string>
     <string-array name="aether_scan_entries">
         <item>Turbo</item>
         <item>Balanslı</item>

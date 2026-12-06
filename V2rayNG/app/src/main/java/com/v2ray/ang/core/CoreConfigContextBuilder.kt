@@ -29,7 +29,7 @@ object CoreConfigContextBuilder {
     /**
      * Load one profile and produce a fully analyzed context.
      *
-     * Null is returned only when the selected profile cannot be loaded. PattNG: without [routingTargets], as for a
+     * Null is returned only when the selected profile cannot be loaded. ParhamNG: without [routingTargets], as for a
      * latency test, which measures the profile alone, the profiles the routing rules send to are left out; the
      * fallback of a group that is the profile stays, which its balancer names.
      */
@@ -109,7 +109,7 @@ object CoreConfigContextBuilder {
     /**
      * Collect and resolve non-builtin routing targets from enabled rules.
      *
-     * Invalid or empty targets are skipped. PattNG: the session is then refused for them, see
+     * Invalid or empty targets are skipped. ParhamNG: the session is then refused for them, see
      * CoreConfigManager.unbuiltRoutingTarget. A target is a profile's name; the first one that no profile has any more,
      * or several have, goes beside them, for the session to be refused for it rather than send the rule's traffic by
      * the proxy, or by a profile it may not mean.
@@ -146,7 +146,7 @@ object CoreConfigContextBuilder {
                             LogUtil.w(AppConfig.TAG, "Cannot use CUSTOM profile as routing outbound for tag '$tag', skipping")
                             return@forEach
                         }
-                        // PattNG: a chain that names a hop no profile has, or several have, stays, for the configuration to be refused for it.
+                        // ParhamNG: a chain that names a hop no profile has, or several have, stays, for the configuration to be refused for it.
                         if (resolvedOutbound.resolvedEntries.isEmpty() && resolvedOutbound.unresolvedHop == null) {
                             LogUtil.w(AppConfig.TAG, "Routing outbound '$tag' resolved to empty list, skipping")
                             return@forEach
@@ -164,7 +164,7 @@ object CoreConfigContextBuilder {
         return resolvedOutbounds to unresolved
     }
 
-    /** PattNG: whether [profile] can be what a routing rule sends to: any profile but a custom configuration. */
+    /** ParhamNG: whether [profile] can be what a routing rule sends to: any profile but a custom configuration. */
     internal fun takesAsRoutingTarget(profile: ProfileItem): Boolean = profile.configType != EConfigType.CUSTOM
 
     private fun resolvePolicyGroupEntries(entry: ProfileEntry): List<ProfileEntry> {
@@ -210,7 +210,7 @@ object CoreConfigContextBuilder {
     }
 
     /**
-     * PattNG: the hops of the proxy chain [entry], from the exit to the entry hop, found by their names, see
+     * ParhamNG: the hops of the proxy chain [entry], from the exit to the entry hop, found by their names, see
      * [proxyChainHops], and the first name that finds no profile, several, or one without a server address beside
      * them: the configuration is refused for it, rather than run without that hop, or through one it may not mean.
      */
@@ -234,13 +234,13 @@ object CoreConfigContextBuilder {
     }
 
     /**
-     * PattNG: whether [profile] can be a hop of a proxy chain: any profile but a chain, a group, a custom configuration or
+     * ParhamNG: whether [profile] can be a hop of a proxy chain: any profile but a chain, a group, a custom configuration or
      * a custom outbound.
      */
     internal fun takesAsHop(profile: ProfileItem): Boolean = !profile.configType.isComplexType()
 
     /**
-     * PattNG: the profiles [names], the hops of a proxy chain in the order it lists them, find among those that can be a
+     * ParhamNG: the profiles [names], the hops of a proxy chain in the order it lists them, find among those that can be a
      * hop, see [takesAsHop], and the first of the names that finds none, several, one a chain cannot go through, see
      * [hasServerAddress], or only a group, a chain, a custom configuration or a custom outbound, which is told as such
      * rather than as a name no profile has, see [HOP_REASONS]. [find] looks a name up among the profiles a filter takes,
@@ -271,14 +271,14 @@ object CoreConfigContextBuilder {
         return hops to unresolved
     }
 
-    /** PattNG: [proxyChainHops] among the profiles themselves, as the editors look the hops up. */
+    /** ParhamNG: [proxyChainHops] among the profiles themselves, as the editors look the hops up. */
     internal inline fun proxyChainHops(
         names: List<String>,
         find: (String, (ProfileItem) -> Boolean) -> ByName<ProfileItem>,
     ): Pair<List<ProfileItem>, CoreConfigContext.UnresolvedName?> = proxyChainHops(names, find) { it }
 
     /**
-     * PattNG: the types of profile a chain cannot go through, see [takesAsHop], with why each is told, see
+     * ParhamNG: the types of profile a chain cannot go through, see [takesAsHop], with why each is told, see
      * [reasonByType].
      */
     internal val HOP_REASONS = listOf(
@@ -288,14 +288,14 @@ object CoreConfigContextBuilder {
         EConfigType.CUSTOM_OUTBOUND to CoreConfigContext.UnresolvedName.Reason.CUSTOM_AS_HOP,
     )
 
-    /** PattNG: the types of profile a group cannot fall back to, see [takesAsFallback], with why each is told. */
+    /** ParhamNG: the types of profile a group cannot fall back to, see [takesAsFallback], with why each is told. */
     internal val FALLBACK_REASONS = listOf(
         EConfigType.POLICYGROUP to CoreConfigContext.UnresolvedName.Reason.GROUP_AS_FALLBACK,
         EConfigType.CUSTOM to CoreConfigContext.UnresolvedName.Reason.CUSTOM_AS_FALLBACK,
     )
 
     /**
-     * PattNG: why [name], which finds no profile it can be used as, cannot be used: the reason of the first of
+     * ParhamNG: why [name], which finds no profile it can be used as, cannot be used: the reason of the first of
      * [reasons], in their order, whose type [find] finds a profile of the name among, or null when none does, as when no
      * profile has the name at all. A name that a profile of another type has is told by what it names, rather than as a
      * name no profile has. One lookup among the profiles of all those types tells it, as each lookup reads every
@@ -315,19 +315,19 @@ object CoreConfigContextBuilder {
         }
 
     /**
-     * PattNG: whether a proxy chain can go through [profile]: an Aether one, whose core it reaches on the loopback, or
+     * ParhamNG: whether a proxy chain can go through [profile]: an Aether one, whose core it reaches on the loopback, or
      * one with a server address, whatever it is: Xray dials localhost or a name without a dot as well, and tells when it
      * cannot. A chain used to leave a hop out without a word when its address did not look like a web address.
      */
     internal fun hasServerAddress(profile: ProfileItem): Boolean =
         profile.configType == EConfigType.AETHER || !profile.server.isNullOrBlank()
 
-    /** PattNG: why a name that finds no profile, or [several], cannot be used, see [ByName]. */
+    /** ParhamNG: why a name that finds no profile, or [several], cannot be used, see [ByName]. */
     private fun reasonOf(several: Boolean): CoreConfigContext.UnresolvedName.Reason =
         if (several) CoreConfigContext.UnresolvedName.Reason.SEVERAL else CoreConfigContext.UnresolvedName.Reason.NOT_FOUND
 
     /**
-     * PattNG: true when [entry], selected, runs as a chain with the hops its subscription puts
+     * ParhamNG: true when [entry], selected, runs as a chain with the hops its subscription puts
      * around every one of its profiles, or would, but for a hop its subscription names that no
      * profile, or several, have, for which it is refused as a chain; see [resolveProxyChainEntriesFromGroup].
      */
@@ -337,7 +337,7 @@ object CoreConfigContextBuilder {
     /**
      * Resolve chain nodes from subscription neighbors in order: next, current, prev.
      *
-     * When no chain is available, return a single-node result. PattNG: the neighbors are found by their names, as the
+     * When no chain is available, return a single-node result. ParhamNG: the neighbors are found by their names, as the
      * hops of a chain profile are, see [proxyChainHops]; the first name that finds no profile, or several, goes beside
      * them, and the configuration is refused for it.
      */
@@ -387,7 +387,7 @@ object CoreConfigContextBuilder {
         return result
     }
 
-    /** PattNG: [rulesets], the stored routing rulesets unless a test passes its own, see CoreConfigContextBuilderTest. */
+    /** ParhamNG: [rulesets], the stored routing rulesets unless a test passes its own, see CoreConfigContextBuilderTest. */
     internal fun calculateRoutingRegionForDns(
         rulesets: List<RulesetItem>? = MmkvManager.decodeRoutingRulesets(),
     ): String? {
@@ -420,7 +420,7 @@ object CoreConfigContextBuilder {
     /**
      * Resolve and collect fallback outbounds from all POLICYGROUP nodes.
      *
-     * Fallback targets must not overlap with already resolved tags or builtin tags. PattNG: a target is a profile's
+     * Fallback targets must not overlap with already resolved tags or builtin tags. ParhamNG: a target is a profile's
      * name, read as [fallbackNameOf] reads it; the first one that no profile has any more, or several have, goes beside
      * them, for the session to be refused for it rather than fall back to an outbound that is not there, or to a profile
      * it may not mean. A routing target of that name stands in for the fallback only when it can be one, see
@@ -450,12 +450,12 @@ object CoreConfigContextBuilder {
         return fallbacks to unresolved
     }
 
-    /** PattNG: whether [profile] can be the fallback of a policy group: any profile but a group or a custom configuration. */
+    /** ParhamNG: whether [profile] can be the fallback of a policy group: any profile but a group or a custom configuration. */
     internal fun takesAsFallback(profile: ProfileItem): Boolean =
         profile.configType != EConfigType.CUSTOM && profile.configType != EConfigType.POLICYGROUP
 
     /**
-     * PattNG: the one profile [name], the fallback a policy group names, finds among those that can be a fallback, see
+     * ParhamNG: the one profile [name], the fallback a policy group names, finds among those that can be a fallback, see
      * [takesAsFallback], or why it finds none: no such profile has the name, several have it, or only a group or a
      * custom configuration has it, which is told as such rather than as a name no profile has, see [FALLBACK_REASONS].
      * [find] looks a name up among the profiles a filter takes, see [ByName], and [profileOf] is the profile of what it
@@ -472,14 +472,14 @@ object CoreConfigContextBuilder {
             ByName.None -> null to (reasonByType(name, FALLBACK_REASONS, find, profileOf) ?: CoreConfigContext.UnresolvedName.Reason.NOT_FOUND)
         }
 
-    /** PattNG: [fallbackOf] among the profiles themselves, as the group editor looks the fallback up. */
+    /** ParhamNG: [fallbackOf] among the profiles themselves, as the group editor looks the fallback up. */
     internal inline fun fallbackOf(
         name: String,
         find: (String, (ProfileItem) -> Boolean) -> ByName<ProfileItem>,
     ): Pair<ProfileItem?, CoreConfigContext.UnresolvedName.Reason?> = fallbackOf(name, find) { it }
 
     /**
-     * PattNG: the name of the profile the policy group [profile] falls back to, trimmed, or null when it names none. The
+     * ParhamNG: the name of the profile the policy group [profile] falls back to, trimmed, or null when it names none. The
      * outbound built for that profile is tagged with it, and the group's balancer falls back to it, see
      * CoreConfigManager.resolvePolicyGroupFallbackTag: both read it here, so that the two tags match. A blank name
      * names none; the group then falls back to its first member, rather than to an outbound of a blank tag.

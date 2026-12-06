@@ -21,7 +21,7 @@ import kotlinx.coroutines.withContext
  * Shared ViewModel for all Server/Profile editing UIs under com.v2ray.ang.ui.mobile.server.
  * Encapsulates server configuration loading, validation, saving, deletion, and CA256 cert fetching.
  *
- * PattNG: of the editor of a profile the screen builds whole from what it shows, as a VLESS or an Aether one, see
+ * ParhamNG: of the editor of a profile the screen builds whole from what it shows, as a VLESS or an Aether one, see
  * BaseServerActivity: the profile is read, saved and deleted off the main thread, see [ProfileEditorViewModel]. Unlike a
  * proxy chain's, whose screen sets a few fields on the profile as stored, the profile is stored as built.
  */
@@ -35,7 +35,7 @@ class ServerViewModel(
 ) : ProfileEditorViewModel(application, source, guid, subscriptionId, serviceRunning) {
 
     /**
-     * PattNG: the profile the screen opened on, read off the main thread, see [openedWith]: the one [guid] names, or a
+     * ParhamNG: the profile the screen opened on, read off the main thread, see [openedWith]: the one [guid] names, or a
      * new one of [type], as for a new profile, or one gone by then.
      */
     val opened: StateFlow<ProfileItem?> = openedWith {
@@ -83,7 +83,7 @@ class ServerViewModel(
             toast(R.string.server_lab_xdrive_extra)
             return false
         }
-        // PattNG: the ECH outbound is an outbound JSON object with a tag of its own, used with echConfigList
+        // ParhamNG: the ECH outbound is an outbound JSON object with a tag of its own, used with echConfigList
         val echOutboundError = when (EchOutbound.validate(config)) {
             null -> null
             EchOutbound.Error.INVALID_JSON -> R.string.server_lab_ech_outbound
@@ -94,7 +94,7 @@ class ServerViewModel(
             toast(echOutboundError)
             return false
         }
-        // PattNG: TLS settings the Xray-core fork would not apply, or with which it would not connect
+        // ParhamNG: TLS settings the Xray-core fork would not apply, or with which it would not connect
         val tlsError = when (TlsSettingsCheck.validate(config)) {
             null -> null
             TlsSettingsCheck.Error.CIPHER_SUITES_NEED_UNSAFE -> R.string.toast_cipher_suites_need_unsafe
@@ -109,7 +109,7 @@ class ServerViewModel(
     }
 
     /**
-     * PattNG: stores [config], which the screen has built and checked, off the main thread, into the subscription the
+     * ParhamNG: stores [config], which the screen has built and checked, off the main thread, into the subscription the
      * screen was opened in when it has none, see [ProfileEditorViewModel]; the screen closes once it is, see
      * [EditorViewModel.outcome]. The profile is deleted with [delete].
      */

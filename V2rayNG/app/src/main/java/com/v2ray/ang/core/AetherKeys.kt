@@ -9,7 +9,7 @@ import com.v2ray.ang.extension.nullIfBlank
 import com.v2ray.ang.fmt.AetherFmt
 
 /**
- * PattNG: the settings of the page that gets new WARP keys. They are that page's alone: no profile's settings reach
+ * ParhamNG: the settings of the page that gets new WARP keys. They are that page's alone: no profile's settings reach
  * them, and they reach no profile. Text is kept as written and read when a run is built. [command] is blank unless it
  * was edited by hand, and then it runs as written, see [AetherKeys.isCustom].
  */
@@ -45,7 +45,7 @@ data class AetherKeysSettings(
 }
 
 /**
- * PattNG: the run of the core that gets new WARP keys: its `--register`, which registers the keys asked for and
+ * ParhamNG: the run of the core that gets new WARP keys: its `--register`, which registers the keys asked for and
  * ends without scanning or opening a tunnel, with where the calls to the WARP API go, whether they hide their server
  * name with Encrypted Client Hello, and the cipher suites their TLS handshakes offer. See
  * [AetherIdentityManager.renew], which keeps the keys in use until the new ones are ready.

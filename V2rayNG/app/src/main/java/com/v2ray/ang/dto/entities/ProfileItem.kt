@@ -47,7 +47,7 @@ data class ProfileItem(
     var alpn: String? = null,
     var fingerPrint: String? = null,
     var cipherSuites: String? = null,
-    // PattNG: TLS curvePreferences, the names joined by ',' as alpn's are, and enableSessionResumption, after cipherSuites
+    // ParhamNG: TLS curvePreferences, the names joined by ',' as alpn's are, and enableSessionResumption, after cipherSuites
     var curvePreferences: String? = null,
     var enableSessionResumption: Boolean? = null,
     var insecure: Boolean? = null,
@@ -93,7 +93,7 @@ data class ProfileItem(
     var dialMode: String? = null,
 
     /**
-     * PattNG: sockopt.tcpUserTimeout of the outbound, in milliseconds, after dialMode; null when unset. It counts only
+     * ParhamNG: sockopt.tcpUserTimeout of the outbound, in milliseconds, after dialMode; null when unset. It counts only
      * where the outbound connects over TCP, see TcpUserTimeoutRule; an Aether profile's is that of its freedom exit-node.
      */
     var tcpUserTimeout: Int? = null,
@@ -189,7 +189,7 @@ data class ProfileItem(
             ProfileItem(configType = configType)
 
         /**
-         * PattNG: the names of the members of a proxy chain, as PattNG wrote them into [proxyChainProfiles] before
+         * ParhamNG: the names of the members of a proxy chain, as ParhamNG wrote them into [proxyChainProfiles] before
          * [proxyChainProfileList] (upstream #6438), in their order: separated by commas, a comma or a backslash that is
          * part of a name written after a backslash. A chain written before that, whose names had no backslash, reads as
          * it did. See [moveLegacyProxyChain].
@@ -223,8 +223,8 @@ data class ProfileItem(
     }
 
     /**
-     * PattNG: the names of the members of this proxy chain in their order: [proxyChainProfileList], or, for a chain still
-     * stored in [proxyChainProfiles] the way PattNG wrote it before the list (a backup of an older PattNG restored after
+     * ParhamNG: the names of the members of this proxy chain in their order: [proxyChainProfileList], or, for a chain still
+     * stored in [proxyChainProfiles] the way ParhamNG wrote it before the list (a backup of an older ParhamNG restored after
      * the migration ran), those names, see [proxyChainMembersOf].
      */
     @Suppress("DEPRECATION") // Reads the field upstream #6438 deprecated; remove together with moveLegacyProxyChain.
@@ -232,11 +232,11 @@ data class ProfileItem(
         proxyChainProfileList?.takeIf { it.isNotEmpty() } ?: proxyChainMembersOf(proxyChainProfiles)
 
     /**
-     * PattNG: moves the members of a chain stored in [proxyChainProfiles] into [proxyChainProfileList] (upstream #6438),
-     * read as PattNG wrote them there, see [proxyChainMembersOf]: a comma or a backslash inside a name stays in it, and
+     * ParhamNG: moves the members of a chain stored in [proxyChainProfiles] into [proxyChainProfileList] (upstream #6438),
+     * read as ParhamNG wrote them there, see [proxyChainMembersOf]: a comma or a backslash inside a name stays in it, and
      * nothing is trimmed, where upstream's split on every comma would cut such a name in two. Clears the old field;
      * false when there is nothing to move or the list is set already. Remove it, and the fallback of
-     * [proxyChainMembers], once no supported PattNG release or backup stores members in [proxyChainProfiles].
+     * [proxyChainMembers], once no supported ParhamNG release or backup stores members in [proxyChainProfiles].
      */
     @Suppress("DEPRECATION") // Moves off the field upstream #6438 deprecated.
     fun moveLegacyProxyChain(): Boolean {

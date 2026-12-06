@@ -177,7 +177,7 @@ class ServerUiState(
     var browserDialerMode by mutableStateOf(browserDialerMode)
     var dialMode by mutableStateOf(dialMode)
     /**
-     * PattNG: the tcpUserTimeout as typed, in milliseconds; blank for none. It counts only where the outbound connects
+     * ParhamNG: the tcpUserTimeout as typed, in milliseconds; blank for none. It counts only where the outbound connects
      * over TCP, see [tcpUserTimeoutApplies], and an Aether profile's where its core does, see [aetherConnectsOverTcp].
      */
     var tcpUserTimeout by mutableStateOf(tcpUserTimeout)
@@ -254,14 +254,14 @@ class ServerUiState(
             (targetStrategy.isNotBlank() && targetStrategy != defaultTargetStrategy)
 
     /**
-     * PattNG: whether the outbound of the profile, as the screen sets it up now, connects over TCP, see
+     * ParhamNG: whether the outbound of the profile, as the screen sets it up now, connects over TCP, see
      * [TcpUserTimeoutRule.applies]: only then does its tcpUserTimeout count, and the screen shows it.
      */
     val tcpUserTimeoutApplies: Boolean
         get() = TcpUserTimeoutRule.applies(configType, network, streamSecurity, alpn)
 
     /**
-     * PattNG: whether the core of the Aether profile, as the screen sets it up now, connects out over TCP, in its
+     * ParhamNG: whether the core of the Aether profile, as the screen sets it up now, connects out over TCP, in its
      * settings or in the command it carries in their place, see [AetherCore.connectsOverTcp]: only then does the
      * tcpUserTimeout of its exit-node count, and the screen shows it.
      */
@@ -277,7 +277,7 @@ class ServerUiState(
         )
 
     /**
-     * PattNG: the targetStrategy of the profile as the screen sets it up now, while it stores none: an Aether
+     * ParhamNG: the targetStrategy of the profile as the screen sets it up now, while it stores none: an Aether
      * profile's follows where Tor and Psiphon stand, in its settings or in the command it carries in their place, see
      * [CoreOutboundBuilder.defaultTargetStrategy].
      */
@@ -295,7 +295,7 @@ class ServerUiState(
         get() = targetStrategy.ifBlank { defaultTargetStrategy }
 
     /**
-     * PattNG: the Hysteria2 obfs the screen shows, by the rule the outbound and the link go by
+     * ParhamNG: the Hysteria2 obfs the screen shows, by the rule the outbound and the link go by
      * (ProfileItem.isGeckoObfs): packet sizes make it gecko, whatever obfs names.
      */
     val shownHysteria2Obfs: String
@@ -307,7 +307,7 @@ class ServerUiState(
         }
 
     /**
-     * PattNG: picks the Hysteria2 obfs. Any pick but gecko drops gecko's packet sizes, which would keep the profile
+     * ParhamNG: picks the Hysteria2 obfs. Any pick but gecko drops gecko's packet sizes, which would keep the profile
      * gecko (see [shownHysteria2Obfs]); none drops the password too.
      */
     fun chooseHysteria2Obfs(type: String) {
@@ -327,7 +327,7 @@ class ServerUiState(
     /**
      * The profile the editor holds, built on [initialConfig]. An Aether profile's command line counts
      * as one of its own only when it says something else than its settings would on [aetherListenPort],
-     * the Aether listen port of the settings when null. PattNG: [keepCommand] keeps it as typed, trimmed and
+     * the Aether listen port of the settings when null. ParhamNG: [keepCommand] keeps it as typed, trimmed and
      * unweighed, as the screen's saved state does, which has no port of its own to weigh it on.
      */
     fun toProfileItem(initialConfig: ProfileItem, aetherListenPort: Int? = null, keepCommand: Boolean = false): ProfileItem {
@@ -571,7 +571,7 @@ class ServerUiState(
         ): ServerUiState = fromProfileItem(initialConfig)
 
         val Saver: Saver<ServerUiState, String> = Saver(
-            // PattNG: kept as typed, trimmed, see toProfileItem: weighing it would read the listen port of the settings.
+            // ParhamNG: kept as typed, trimmed, see toProfileItem: weighing it would read the listen port of the settings.
             save = { JsonUtil.toJson(it.toProfileItem(ProfileItem.create(it.configType), keepCommand = true)) },
             restore = { saved ->
                 JsonUtil.fromJsonSafe(saved, ProfileItem::class.java)?.let {

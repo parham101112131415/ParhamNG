@@ -23,13 +23,13 @@ fun SubscriptionUpdateDialog(
     updateViewModel: SubscriptionUpdateViewModel = viewModel(),
     onLoadingStateChanged: ((Boolean) -> Unit)? = null,
     onUpdated: () -> Unit = {},
-    // PattNG: how the update reads the subscriptions as stored, see SubscriptionUpdateViewModel.updateSubscriptions.
+    // ParhamNG: how the update reads the subscriptions as stored, see SubscriptionUpdateViewModel.updateSubscriptions.
     storedSubscriptions: (suspend () -> List<SubscriptionCache>)? = null,
     onDismiss: () -> Unit
 ) {
-    // PattNG: the options are read off the main thread as the dialog opens, which it shows once they are, and stored so.
+    // ParhamNG: the options are read off the main thread as the dialog opens, which it shows once they are, and stored so.
     LaunchedEffect(Unit) { updateViewModel.loadUpdateOptions() }
-    // PattNG: an option change the storage refused is told once, each refusal by its number; the dialog shows the options
+    // ParhamNG: an option change the storage refused is told once, each refusal by its number; the dialog shows the options
     // as stored.
     val context = LocalContext.current
     val failureText = stringResource(R.string.toast_failure)

@@ -38,7 +38,7 @@ object CoreOutboundBuilder {
         }
 
         outbound ?: return null
-        // PattNG: an Aether profile's outbound only reaches its core on the loopback address; its dialMode and
+        // ParhamNG: an Aether profile's outbound only reaches its core on the loopback address; its dialMode and
         // tcpUserTimeout are those of the exit-node its traffic leaves Xray by, see toOutboundAetherExit.
         if (profileItem.configType != EConfigType.AETHER) {
             applyDialMode(outbound, profileItem)
@@ -71,7 +71,7 @@ object CoreOutboundBuilder {
     }
 
     /**
-     * PattNG: puts [timeout], a tcpUserTimeout in milliseconds, in streamSettings.sockopt.tcpUserTimeout, as
+     * ParhamNG: puts [timeout], a tcpUserTimeout in milliseconds, in streamSettings.sockopt.tcpUserTimeout, as
      * [applyDialMode] puts the dialMode, so that sockopt options set elsewhere are kept; null leaves the outbound as it
      * is. Its callers pass the value where it counts, see [TcpUserTimeoutRule.valueOf].
      */
@@ -94,7 +94,7 @@ object CoreOutboundBuilder {
     }
 
     /**
-     * PattNG: the targetStrategy of [profile] when it stores none. An Aether profile whose traffic leaves its core
+     * ParhamNG: the targetStrategy of [profile] when it stores none. An Aether profile whose traffic leaves its core
      * through WARP gets ForceIPv4v6: the core looks names up inside the tunnel with no cache, once for every UDP
      * datagram, so Xray's DNS, with its cache, looks them up first, IPv4 before IPv6, and a name it cannot look up is
      * not sent at all. Every other profile passes names on as they are (AsIs, Xray's own): an Aether one whose traffic
@@ -110,7 +110,7 @@ object CoreOutboundBuilder {
         }
 
     /**
-     * PattNG: the targetStrategy of the outbounds of a proxy chain, [hops] its profiles beside their outbounds, tagged,
+     * ParhamNG: the targetStrategy of the outbounds of a proxy chain, [hops] its profiles beside their outbounds, tagged,
      * the first carrying your traffic. A hop after the first carries the connection of the hop before it to that
      * hop's server, whose name a lookup by Xray would ask of the DNS that reaches out through this same chain: it
      * passes names on as they are unless its profile sets a targetStrategy. The exit-node of an Aether hop passes every
@@ -126,7 +126,7 @@ object CoreOutboundBuilder {
     }
 
     /**
-     * PattNG: a mux concurrency setting, [text], as Xray takes it: the whole number written, or [default] when the field,
+     * ParhamNG: a mux concurrency setting, [text], as Xray takes it: the whole number written, or [default] when the field,
      * which takes any text, holds none. A blank field left the outbound unbuilt, and the profile's traffic went out
      * directly while the app showed it connected.
      */
@@ -305,7 +305,7 @@ object CoreOutboundBuilder {
     }
 
     /**
-     * PattNG: internal for its unit test. The profile's finalMask goes on the stream settings the outbound is
+     * ParhamNG: internal for its unit test. The profile's finalMask goes on the stream settings the outbound is
      * created with, as PattN sets it for every protocol: a socks outbound has no transport, so
      * populateTransportSettings, which sets the mask of the other protocols, never runs for it. A blank mask is
      * left out, as for a WireGuard outbound, as it is no JSON.
@@ -344,7 +344,7 @@ object CoreOutboundBuilder {
         return outboundBean
     }
 
-    /** PattNG: internal for its unit test; the profile's finalMask is set as on a socks outbound, see [toOutboundSocks]. */
+    /** ParhamNG: internal for its unit test; the profile's finalMask is set as on a socks outbound, see [toOutboundSocks]. */
     internal fun toOutboundHttp(profileItem: ProfileItem): OutboundBean? {
         val outboundBean = createInitOutbound(EConfigType.HTTP)
 
@@ -365,7 +365,7 @@ object CoreOutboundBuilder {
     }
 
     /**
-     * PattNG: the remote DNS servers of a WireGuard outbound, and the entries of [remoteDNS] left out. The core parses
+     * ParhamNG: the remote DNS servers of a WireGuard outbound, and the entries of [remoteDNS] left out. The core parses
      * each server with Go's netip.ParseAddr and stops the whole process on anything it refuses, as a host name, an
      * address with a port, or "local", which it takes no more; so only what it takes goes, see [isNetipAddress], an
      * IPv6 address without its brackets, the IPv4 ones alone when IPv6 is off, each its own entry; and when none is
@@ -375,7 +375,7 @@ object CoreOutboundBuilder {
         remoteDnsServers(remoteDNS, AppConfig.WIREGUARD_LOCAL_REMOTE_DNS, ipv6Enabled)
 
     /**
-     * PattNG: the remote DNS servers of a MASQUE outbound, and the entries of [remoteDNS] left out, as for WireGuard,
+     * ParhamNG: the remote DNS servers of a MASQUE outbound, and the entries of [remoteDNS] left out, as for WireGuard,
      * see [wireguardRemoteDns]: the core parses them as it parses WireGuard's, and refuses the whole configuration as
      * well on anything netip.ParseAddr refuses. When none is left, the default ones of MASQUE, see
      * [AppConfig.MASQUE_LOCAL_REMOTE_DNS].
@@ -406,7 +406,7 @@ object CoreOutboundBuilder {
     }
 
     /**
-     * PattNG: whether Go's netip.ParseAddr takes [text], as the core reads a WireGuard remoteDNS server, see
+     * ParhamNG: whether Go's netip.ParseAddr takes [text], as the core reads a WireGuard remoteDNS server, see
      * [wireguardRemoteDns]: IPv4 in four decimal fields without leading zeros, or IPv6 with one :: at most, standing for
      * one field or more, and a dotted IPv4 tail and a zone allowed; no brackets. Follows net/netip's ParseAddr,
      * parseIPv4Fields and parseIPv6 step by step.
@@ -567,7 +567,7 @@ object CoreOutboundBuilder {
             ?.ifEmpty { null }
             ?: listOf(AppConfig.MASQUE_LOCAL_ADDRESS_V4, AppConfig.MASQUE_LOCAL_ADDRESS_V6)
 
-        // PattNG: "Enable IPv6" is on while no value is stored, see AppConfig.DEFAULT_IPV6_ENABLED.
+        // ParhamNG: "Enable IPv6" is on while no value is stored, see AppConfig.DEFAULT_IPV6_ENABLED.
         val addresses = if (MmkvManager.decodeSettingsBool(AppConfig.PREF_IPV6_ENABLED, AppConfig.DEFAULT_IPV6_ENABLED)) {
             rawAddresses
         } else {
@@ -575,7 +575,7 @@ object CoreOutboundBuilder {
             ipv4Addresses.ifEmpty { listOf(AppConfig.MASQUE_LOCAL_ADDRESS_V4) }
         }
 
-        // PattNG: only what the core takes as a remote DNS server, see masqueRemoteDns
+        // ParhamNG: only what the core takes as a remote DNS server, see masqueRemoteDns
         val (remotes, leftOut) = masqueRemoteDns(
             profileItem.remoteDNS,
             ipv6Enabled = MmkvManager.decodeSettingsBool(AppConfig.PREF_IPV6_ENABLED, AppConfig.DEFAULT_IPV6_ENABLED),
@@ -626,7 +626,7 @@ object CoreOutboundBuilder {
         }
 
         outboundBean.streamSettings?.let {
-            // PattNG: over HTTP/3 the fork core dials QUIC with Go's crypto/tls, which takes no fingerprint and, TLS 1.3
+            // ParhamNG: over HTTP/3 the fork core dials QUIC with Go's crypto/tls, which takes no fingerprint and, TLS 1.3
             // alone, no cipherSuites; ECH it uses over HTTP/3 and HTTP/2 alike
             val http2 = profileItem.alpn == "h2"
             val tlsProfile = profileItem.copy(
@@ -935,12 +935,12 @@ object CoreOutboundBuilder {
         return sni
     }
 
-    /** PattNG: the protocols [alpn] names, comma-separated, as the TLS settings of an outbound offer them; empty for none. */
+    /** ParhamNG: the protocols [alpn] names, comma-separated, as the TLS settings of an outbound offer them; empty for none. */
     internal fun alpnProtocols(alpn: String?): List<String> =
         alpn?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
 
     /**
-     * PattNG: the TLS curvePreferences [curvePreferences] names, comma-separated as alpn's are, each trimmed, as the TLS
+     * ParhamNG: the TLS curvePreferences [curvePreferences] names, comma-separated as alpn's are, each trimmed, as the TLS
      * settings of an outbound offer them; null for none, so that none is written.
      */
     internal fun curvePreferenceNames(curvePreferences: String?): List<String>? =
@@ -976,7 +976,7 @@ object CoreOutboundBuilder {
             fingerprint = profileItem.fingerPrint.nullIfBlank(),
             alpn = alpnProtocols(profileItem.alpn).takeIf { it.isNotEmpty() },
             cipherSuites = profileItem.cipherSuites.nullIfBlank(),
-            // PattNG: curvePreferences as a list, and enableSessionResumption only when it is on
+            // ParhamNG: curvePreferences as a list, and enableSessionResumption only when it is on
             curvePreferences = curvePreferenceNames(profileItem.curvePreferences),
             enableSessionResumption = profileItem.enableSessionResumption.takeIf { it == true },
             echConfigList = profileItem.echConfigList.nullIfBlank(),
@@ -990,7 +990,7 @@ object CoreOutboundBuilder {
         if (streamSettings.security == AppConfig.TLS) {
             streamSettings.tlsSettings = tlsSetting
             streamSettings.realitySettings = null
-            // PattNG: the ECH config query goes through the profile's ECH outbound, which
+            // ParhamNG: the ECH config query goes through the profile's ECH outbound, which
             // EchOutbound.serialize checks, points echSockopt at and appends after every other outbound
             tlsSetting.echOutbound = profileItem.echOutbound.nullIfBlank()
         } else if (streamSettings.security == AppConfig.REALITY) {
@@ -1032,7 +1032,7 @@ object CoreOutboundBuilder {
     }
 
     /**
-     * PattNG: the exit-node of an Aether core, the outbound that what the core dials out through leaves Xray
+     * ParhamNG: the exit-node of an Aether core, the outbound that what the core dials out through leaves Xray
      * by: the outbound of the profile [exit] names as its node, which [nodeOutbound] gives, as a proxy chain
      * builds its hop, changed in its tag, and passing every name the core sends on as it is, whatever its
      * profile sets: a name Xray looked up for it would be asked of the DNS that reaches out through the core
@@ -1062,7 +1062,7 @@ object CoreOutboundBuilder {
     }
 
     /**
-     * PattNG: the outbound of the profile named [name], built as for a hop of a proxy chain, or why there is
+     * ParhamNG: the outbound of the profile named [name], built as for a hop of a proxy chain, or why there is
      * none: no profile that can be an exit-node has the name any more, several have it, or the one that has
      * it gives no outbound, or one whose ECH outbound cannot go beside it, see [nodeOutboundOf]. See
      * [AetherExit.node].
@@ -1080,7 +1080,7 @@ object CoreOutboundBuilder {
     }
 
     /**
-     * PattNG: what [profile], the exit-node, gives with its outbound, which [build] makes, see [nodeOutboundOf], and the
+     * ParhamNG: what [profile], the exit-node, gives with its outbound, which [build] makes, see [nodeOutboundOf], and the
      * digest of the profile as stored, as a test takes it: taken first, since building the outbound writes into the
      * profile, as a Hysteria2 one's does.
      */
@@ -1093,7 +1093,7 @@ object CoreOutboundBuilder {
     }
 
     /**
-     * PattNG: what the [outbound] a node's profile gives makes of it as the exit-node, see [toOutboundOfNode]: none, or
+     * ParhamNG: what the [outbound] a node's profile gives makes of it as the exit-node, see [toOutboundOfNode]: none, or
      * one whose ECH outbound the configuration the exit of a core of its own opens with would refuse, where it goes
      * beside the exit-node alone, see [AetherCoreManager.exitConfiguration], leaves it unusable.
      */

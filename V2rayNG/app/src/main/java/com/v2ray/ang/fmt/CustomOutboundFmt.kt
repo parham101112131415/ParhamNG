@@ -18,7 +18,7 @@ object CustomOutboundFmt : FmtBase() {
         config.server = outbound?.getServerAddress()
         config.serverPort = outbound?.getServerPort()?.toString()
 
-        // PattNG: the outbound as written, tagged as the proxy, rather than as the outbound model reads it, which holds
+        // ParhamNG: the outbound as written, tagged as the proxy, rather than as the outbound model reads it, which holds
         // only some of its keys and adds defaults of its own, see toOutbound
         val rawOutbound = outbound?.let {
             JsonUtil.toJsonPretty(taggedAsProxy(JsonParser.parseString(str).asJsonObject))
@@ -27,7 +27,7 @@ object CustomOutboundFmt : FmtBase() {
     }
 
     /**
-     * PattNG: [outbound] with the proxy's tag first, where the outbound model writes it, and its other keys as written.
+     * ParhamNG: [outbound] with the proxy's tag first, where the outbound model writes it, and its other keys as written.
      */
     private fun taggedAsProxy(outbound: JsonObject): JsonObject =
         JsonObject().apply {
@@ -38,7 +38,7 @@ object CustomOutboundFmt : FmtBase() {
         }
 
     /**
-     * PattNG: the outbound of the custom outbound [raw], as its profile stores it, carrying [raw] itself: the outbound
+     * ParhamNG: the outbound of the custom outbound [raw], as its profile stores it, carrying [raw] itself: the outbound
      * model holds only some of its keys, so its JSON goes into the configuration as written, see [asWritten]. Null when
      * [raw] holds no outbound; a failure to read it is logged.
      */
@@ -46,7 +46,7 @@ object CustomOutboundFmt : FmtBase() {
         JsonUtil.fromJsonSafe(raw, V2rayConfig.OutboundBean::class.java)?.apply { customOutbound = raw }
 
     /**
-     * PattNG: the custom outbound [written], as its profile stores it, with what the app changed on its outbound, which
+     * ParhamNG: the custom outbound [written], as its profile stores it, with what the app changed on its outbound, which
      * the configuration has as [built]: what the app set there or removed is set or removed in it as well, and every
      * other key stays as written, whether the outbound model holds it or not, without the defaults the model adds. An
      * object is compared key by key; anything else, an array say, is taken whole.

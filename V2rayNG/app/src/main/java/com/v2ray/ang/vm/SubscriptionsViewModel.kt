@@ -33,43 +33,43 @@ class SubscriptionsViewModel(
     private val _subsFlow = MutableStateFlow(subscriptions.toList())
     val subsFlow: StateFlow<List<SubscriptionCache>> = _subsFlow.asStateFlow()
 
-    /** PattNG: whether a delete is confirmed first, as the settings have it, read with the subscriptions, see [reload]. */
+    /** ParhamNG: whether a delete is confirmed first, as the settings have it, read with the subscriptions, see [reload]. */
     private val _confirmRemove = MutableStateFlow(false)
     val confirmRemove: StateFlow<Boolean> = _confirmRemove.asStateFlow()
 
     /**
-     * PattNG: a change the list asked for that the storage refused, still to be told once, by a number of its own, so that
+     * ParhamNG: a change the list asked for that the storage refused, still to be told once, by a number of its own, so that
      * a refusal set again right after the last one was told is told too; null when none, see [onRefusalShown]. The list
      * shows the subscriptions as stored by then.
      */
     private val _refused = MutableStateFlow<Int?>(null)
     val refused: StateFlow<Int?> = _refused.asStateFlow()
 
-    /** PattNG: the number the last refusal got, see [refused]. */
+    /** ParhamNG: the number the last refusal got, see [refused]. */
     private val refusals = AtomicInteger()
 
-    /** PattNG: the reads and writes of the stored subscriptions, off the main thread, one at a time, in the order asked for. */
+    /** ParhamNG: the reads and writes of the stored subscriptions, off the main thread, one at a time, in the order asked for. */
     private val storage = Mutex()
 
-    /** PattNG: the reading of the subscriptions the screen asked for last, see [reload]. */
+    /** ParhamNG: the reading of the subscriptions the screen asked for last, see [reload]. */
     private var reloadJob: Job? = null
 
-    /** PattNG: how many changes the list has asked for, so that a reading one of them overtook is not shown, see [reload]. */
+    /** ParhamNG: how many changes the list has asked for, so that a reading one of them overtook is not shown, see [reload]. */
     private var changes = 0
 
-    /** PattNG: the writes asked for and not done yet, counted on the main thread, see [store]. */
+    /** ParhamNG: the writes asked for and not done yet, counted on the main thread, see [store]. */
     private var pendingWrites = 0
 
-    /** PattNG: whether the screen is out of sight, see [onScreenHidden]. */
+    /** ParhamNG: whether the screen is out of sight, see [onScreenHidden]. */
     private var hidden = false
 
-    /** PattNG: whether a delete or a move stored while the screen was out of sight is still to be told, see [store]. */
+    /** ParhamNG: whether a delete or a move stored while the screen was out of sight is still to be told, see [store]. */
     private var groupsChangedWhileHidden = false
 
     fun getAll(): List<SubscriptionCache> = subscriptions.toList()
 
     /**
-     * Reads the subscriptions anew and shows them. PattNG: off the main thread, once what the list asked to store before
+     * Reads the subscriptions anew and shows them. ParhamNG: off the main thread, once what the list asked to store before
      * is stored, with whether a delete is confirmed first; a reload a later one replaces stops. A change asked for while
      * it runs is shown, and stored after this reading: the list is read again once it is, rather than this reading shown.
      */
@@ -91,7 +91,7 @@ class SubscriptionsViewModel(
 
     /**
      * Deletes the subscription [subId] names, with its profiles: shown gone at once, and stored so, by its key, even when
-     * the screen closes right after. PattNG: a delete the storage refused is told, see [refused].
+     * the screen closes right after. ParhamNG: a delete the storage refused is told, see [refused].
      */
     fun remove(subId: String): Boolean {
         if (!subscriptions.removeAll { it.guid == subId }) return false
@@ -103,7 +103,7 @@ class SubscriptionsViewModel(
 
     /**
      * Turns the subscription [subId] names on or off: shown at once, and stored so, by its key, on the subscription as
-     * stored then, so that what an update wrote meanwhile, as its update time, stays. PattNG: a change the storage
+     * stored then, so that what an update wrote meanwhile, as its update time, stays. ParhamNG: a change the storage
      * refused is told, see [refused].
      */
     fun setEnabled(subId: String, enabled: Boolean) {
@@ -138,7 +138,7 @@ class SubscriptionsViewModel(
 
     /**
      * Shows the subscription [fromId] names where the one [toId] names stands, and stores it there by their keys as well,
-     * so that a subscription another writer listed meanwhile, as an import, is not written out of the list. PattNG: a
+     * so that a subscription another writer listed meanwhile, as an import, is not written out of the list. ParhamNG: a
      * move the storage refused is told, see [refused].
      */
     fun move(fromId: String, toId: String) {
@@ -148,13 +148,13 @@ class SubscriptionsViewModel(
         store(changesGroups = true) { source.moveSubscription(fromId, toId) }
     }
 
-    /** PattNG: the refusal numbered [refusal] is told, see [refused]; a later one stays to be told. */
+    /** ParhamNG: the refusal numbered [refusal] is told, see [refused]; a later one stays to be told. */
     fun onRefusalShown(refusal: Int) {
         _refused.update { if (it == refusal) null else it }
     }
 
     /**
-     * PattNG: the screen goes out of sight, as when it closes, whoever closes it. The main screen sets its groups up again
+     * ParhamNG: the screen goes out of sight, as when it closes, whoever closes it. The main screen sets its groups up again
      * when the list returns to it, on what the list stored by then; of a delete or a move stored while the list is out
      * of sight, it is told once the last write is done, see [SubscriptionListSource.announceGroupsChanged].
      */
@@ -162,13 +162,13 @@ class SubscriptionsViewModel(
         hidden = true
     }
 
-    /** PattNG: the screen is in sight again: what it stores now, its return to the main screen reports. */
+    /** ParhamNG: the screen is in sight again: what it stores now, its return to the main screen reports. */
     fun onScreenShown() {
         hidden = false
     }
 
     /**
-     * PattNG: runs [write] in its turn, to its end even when the screen is gone by then, which a change shown is owed. A
+     * ParhamNG: runs [write] in its turn, to its end even when the screen is gone by then, which a change shown is owed. A
      * write the storage refused is told, and the subscriptions are read anew, for the list to show them as stored. A
      * write that [changesGroups], stored while the screen is out of sight, is told to the main screen once the last
      * write is done, see [onScreenHidden].
@@ -194,7 +194,7 @@ class SubscriptionsViewModel(
     }
 
     /**
-     * PattNG: the subscriptions as stored once what the list asked to store before is, read off the main thread, for an
+     * ParhamNG: the subscriptions as stored once what the list asked to store before is, read off the main thread, for an
      * update the list starts to read, see [SubscriptionUpdateViewModel.updateSubscriptions].
      */
     suspend fun storedSubscriptions(): List<SubscriptionCache> = storage.withLock { source.loadSubscriptions() }

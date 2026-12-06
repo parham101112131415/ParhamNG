@@ -89,7 +89,7 @@ object AetherCoreManager {
     internal const val PSIPHON_HTTP = "--psiphon-http"
 
     /**
-     * PattNG: the ports the core's SOCKS listeners take where a command written by hand does not name them (aether
+     * ParhamNG: the ports the core's SOCKS listeners take where a command written by hand does not name them (aether
      * cli.rs): its own 1819, Tor's 1820 and Psiphon's 1821. The HTTP proxies are off unless named, and the app's own
      * commands name every listener they run.
      */
@@ -187,7 +187,7 @@ object AetherCoreManager {
     /** The transports lyrebird speaks, as the core names them: the list the core itself assumes for a lyrebird it finds by name. */
     private val torTransports = listOf("obfs4", "snowflake", "webtunnel", "meek_lite", "obfs3", "scramblesuit")
 
-    /** PattNG: asks the loopback SOCKS listeners whether they answer, over one connection per port at a time. */
+    /** ParhamNG: asks the loopback SOCKS listeners whether they answer, over one connection per port at a time. */
     private val socksAnswers = SocksAnswers(PROBE_TIMEOUT_MS)
 
     /**
@@ -282,7 +282,7 @@ object AetherCoreManager {
         protocol.overMasque && (transport == AetherTransport.HTTP2 || tor == AetherTor.REVERSE || psiphon == AetherPsiphon.REVERSE)
 
     /**
-     * PattNG: whether the core connects out over TCP, which is what it dials through the exit-node: Tor or Psiphon alone
+     * ParhamNG: whether the core connects out over TCP, which is what it dials through the exit-node: Tor or Psiphon alone
      * or around the tunnel, which carry TCP alone, or a tunnel over MASQUE that runs over HTTP/2 ([masqueOverHttp2]);
      * not WireGuard, WARP-in-WARP or MASQUE over HTTP/3, which reach WARP over UDP. Where it does, the tcpUserTimeout of
      * the profile counts, see [TcpUserTimeoutRule].
@@ -292,12 +292,12 @@ object AetherCoreManager {
         return !warpUsed || masqueOverHttp2(protocol, transport, tor, psiphon)
     }
 
-    /** PattNG: [connectsOverTcp] for the tunnel [argv] runs. */
+    /** ParhamNG: [connectsOverTcp] for the tunnel [argv] runs. */
     internal fun connectsOverTcp(argv: List<String>): Boolean =
         connectsOverTcp(protocolOf(argv), masqueTransportOf(argv), torModeOf(argv), psiphonModeOf(argv))
 
     /**
-     * PattNG: the MASQUE transport [argv] selects, read the way the core reads it: the last of --h2 and --http2, for
+     * ParhamNG: the MASQUE transport [argv] selects, read the way the core reads it: the last of --h2 and --http2, for
      * HTTP/2, and --h3 and --quic, for HTTP/3, wins, and nothing at all is HTTP/3 (aether cli.rs).
      */
     internal fun masqueTransportOf(argv: List<String>): AetherTransport = argv.fold(AetherTransport.HTTP3) { transport, word ->
@@ -589,7 +589,7 @@ object AetherCoreManager {
         awaitUntil(PROBE_EXIT_WAIT_MS, PROBE_POLL_MS) { coreProcesses(context).none { isProbe(it.ownerAlive, it.sessionMarked) } }
 
     /**
-     * True for a probe core, see [isProbe], that listens on one of [ports], ports a session's core takes. PattNG: on
+     * True for a probe core, see [isProbe], that listens on one of [ports], ports a session's core takes. ParhamNG: on
      * the listener the session dials, or on another of its listeners, among them the core's default for a listener
      * a command leaves out, which two commands written by hand share; see [AetherCore.ports].
      */
@@ -643,11 +643,11 @@ object AetherCoreManager {
     internal fun invalidPort(core: AetherCore): Int? =
         core.port.takeIf { it !in 1..65535 } ?: core.ports.firstOrNull { it !in 1..65535 }
 
-    /** PattNG: why a start refuses its session: [reason] for the log, [message] with [argument] for the main screen. */
+    /** ParhamNG: why a start refuses its session: [reason] for the log, [message] with [argument] for the main screen. */
     internal data class Refusal(val reason: String, @StringRes val message: Int, val argument: Any)
 
     /**
-     * PattNG: why a start refuses a session on [core], whose configuration is [content], before it looks at the ports
+     * ParhamNG: why a start refuses a session on [core], whose configuration is [content], before it looks at the ports
      * other programs hold; null when it does not. A command written by hand may name a number that is no port, an address
      * the core does not take, where it would quietly listen on its default instead, a listener the app dials where it
      * does not reach it, where the session would stay connecting, or one port for two of its listeners: the core could not
@@ -1037,7 +1037,7 @@ object AetherCoreManager {
     internal fun isNoEchKeyWord(line: String): Boolean = noEchKey.containsMatchIn(line)
 
     /**
-     * PattNG: the core's words, as "tor: ..." or "psiphon: ...", when [line] says that Tor or Psiphon inside the
+     * ParhamNG: the core's words, as "tor: ..." or "psiphon: ...", when [line] says that Tor or Psiphon inside the
      * tunnel, whose listener a session started with [arguments] is dialled on, has ended or could not start; null
      * for any other line, and for a session dialled on the core's own listener. The core logs it and ends (aether
      * lib.rs, watch_chain: "[-] {name}: {e}" at the error level under the target "aether"), and the session stops
@@ -1136,7 +1136,7 @@ object AetherCoreManager {
      * True when a SOCKS server answers on the loopback [port]: the connection is taken and the
      * greeting gets its reply. A listener bound before anything serves it, as Tor's is bound before
      * Tor has bootstrapped and a core's own is until its tunnel is up, takes the connection into its
-     * backlog and says nothing, so it does not count until it does. PattNG: that greeting is kept
+     * backlog and says nothing, so it does not count until it does. ParhamNG: that greeting is kept
      * waiting, and the next question about the port reads on, rather than queue another connection
      * there each time, see [SocksAnswers].
      */
@@ -1398,7 +1398,7 @@ object AetherCoreManager {
     private const val PSIPHON_NAME = "PSIPHON"
 
     /**
-     * PattNG: whether what the app sends through the tunnel [argv] runs leaves it through WARP, the last part of
+     * ParhamNG: whether what the app sends through the tunnel [argv] runs leaves it through WARP, the last part of
      * [pathOf]: not through Tor or Psiphon, which come last when they run inside the tunnel or are the whole of it.
      */
     internal fun leavesThroughWarp(argv: List<String>): Boolean = leavesThroughWarp(torModeOf(argv), psiphonModeOf(argv))
@@ -1467,7 +1467,7 @@ object AetherCoreManager {
         listenerAddressAfter(argv, flag)?.substringAfterLast(':', "")?.toIntOrNull()
 
     /**
-     * PattNG: the address after the listener option [flag] in [argv], as the core reads it: its own listener's (--bind) as
+     * ParhamNG: the address after the listener option [flag] in [argv], as the core reads it: its own listener's (--bind) as
      * written, Tor's, Psiphon's and the HTTP proxies' trimmed (aether lib.rs, tor.rs and psiphon.rs); null when there is
      * none. Every reader of a listener's address or port goes by it, so that the app and the core agree on it.
      */
@@ -1475,7 +1475,7 @@ object AetherCoreManager {
         valueAfter(argv, flag)?.let { if (flag == "--bind") it else it.trim(::isRustWhitespace) }
 
     /**
-     * PattNG: whitespace as the core trims it, Rust's char::is_whitespace, the Unicode White_Space property. Kotlin's
+     * ParhamNG: whitespace as the core trims it, Rust's char::is_whitespace, the Unicode White_Space property. Kotlin's
      * trim() takes U+001C to U+001F as well and leaves U+0085 out, so an address it trims could be one the core does not.
      */
     internal fun isRustWhitespace(c: Char): Boolean =
@@ -1483,7 +1483,7 @@ object AetherCoreManager {
             c == '\u2028' || c == '\u2029' || c == '\u202F' || c == '\u205F' || c == '\u3000'
 
     /**
-     * PattNG: whether a listener bound on [host], an IPv4 address, or an IPv6 one in brackets, as [isSocketAddress] takes
+     * ParhamNG: whether a listener bound on [host], an IPv4 address, or an IPv6 one in brackets, as [isSocketAddress] takes
      * it, answers a connection to 127.0.0.1, where the app dials the core: 127.0.0.1 itself and every IPv4 address,
      * 0.0.0.0; and, since Android, as Linux, opens an IPv6 socket to IPv4 as well unless told otherwise, which the core
      * never does (tokio and mio set no IPV6_V6ONLY), every address of IPv6, ::, and the IPv4-mapped spellings of those two.
@@ -1496,7 +1496,7 @@ object AetherCoreManager {
         return mapped && ((groups[6] == 0x7F00 && groups[7] == 0x0001) || (groups[6] == 0 && groups[7] == 0))
     }
 
-    /** PattNG: the eight 16-bit groups of the IPv6 address [text], as [isIpv6Literal] takes it without a scope; null for none. */
+    /** ParhamNG: the eight 16-bit groups of the IPv6 address [text], as [isIpv6Literal] takes it without a scope; null for none. */
     internal fun ipv6Groups(text: String): IntArray? {
         if ('%' in text || !isIpv6Literal(text)) return null
         fun groupsOf(part: String): List<Int> = if (part.isEmpty()) emptyList() else part.split(':').flatMap { group ->
@@ -1515,7 +1515,7 @@ object AetherCoreManager {
     }
 
     /**
-     * PattNG: true when the core takes [address] for a listener, as Rust's SocketAddr reads it: an IPv4 address, or an
+     * ParhamNG: true when the core takes [address] for a listener, as Rust's SocketAddr reads it: an IPv4 address, or an
      * IPv6 one in brackets, then a colon and a port from 0 to 65535, leading zeros allowed. A host name is no such address.
      */
     internal fun isSocketAddress(address: String): Boolean {
@@ -1525,7 +1525,7 @@ object AetherCoreManager {
         return if (host.startsWith('[') && host.endsWith(']')) isIpv6Literal(host.substring(1, host.length - 1)) else isIpv4Literal(host)
     }
 
-    /** PattNG: four numbers from 0 to 255, joined by dots, none with a leading zero, as Rust reads an IPv4 address. */
+    /** ParhamNG: four numbers from 0 to 255, joined by dots, none with a leading zero, as Rust reads an IPv4 address. */
     internal fun isIpv4Literal(text: String): Boolean {
         val parts = text.split('.')
         return parts.size == 4 && parts.all { part ->
@@ -1535,7 +1535,7 @@ object AetherCoreManager {
     }
 
     /**
-     * PattNG: an IPv6 address as Rust reads one: up to eight groups of one to four hex digits joined by colons, one "::"
+     * ParhamNG: an IPv6 address as Rust reads one: up to eight groups of one to four hex digits joined by colons, one "::"
      * at most standing for one or more groups of zeros, an IPv4 address in place of the last two groups, and a scope
      * after a "%", a number a u32 holds.
      */
@@ -1558,7 +1558,7 @@ object AetherCoreManager {
         return if (halves.size == 2) count <= 7 else count == 8
     }
 
-    /** PattNG: one or more ASCII digits whose value, leading zeros and all, is at most [max], as Rust reads a port or a scope. */
+    /** ParhamNG: one or more ASCII digits whose value, leading zeros and all, is at most [max], as Rust reads a port or a scope. */
     private fun isDecimalUpTo(text: String, max: Long): Boolean {
         if (text.isEmpty() || !text.all { it in '0'..'9' }) return false
         val significant = text.trimStart('0')

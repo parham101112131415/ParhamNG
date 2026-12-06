@@ -50,6 +50,7 @@ import com.v2ray.ang.ui.mobile.compose.colorFabActive
 import com.v2ray.ang.ui.mobile.compose.colorFabInactiveDark
 import com.v2ray.ang.ui.mobile.compose.colorFabInactiveLight
 import com.v2ray.ang.ui.mobile.main.MainAction
+import com.v2ray.ang.ui.mobile.compose.glassCapsule
 import kotlinx.coroutines.launch
 
 private val KNOB_SIZE = 56.dp
@@ -72,7 +73,8 @@ fun MainBottomBar(
     isRunning: Boolean,
     isDarkTheme: Boolean,
     onAction: (MainAction) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    backdrop: com.kyant.backdrop.backdrops.LayerBackdrop? = null
 ) {
     val scope = rememberCoroutineScope()
     val rotationAnim = remember { Animatable(0f) }
@@ -110,12 +112,15 @@ fun MainBottomBar(
                     .height(trackHeight)
             ) {
                 // The clipped layer is separate from the button so its shadow is never cut off.
+                // ParhamNG: the bar itself is the glass — its own rounded shape goes to the
+                // backdrop, so there is no separate rectangle, border or shadow behind it.
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .shadow(elevation = 3.dp, shape = CircleShape)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .glassCapsule(
+                            backdrop = backdrop,
+                            fallbackColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        )
                         .clickable(onClick = { onAction(MainAction.TestCurrentServer) })
                 )
                 CompositionLocalProvider(LocalLayoutDirection provides textLayoutDirection) {

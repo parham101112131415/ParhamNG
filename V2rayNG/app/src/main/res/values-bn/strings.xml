@@ -758,7 +758,7 @@
     <string name="aether_custom_exit_node_selected">এই কনফিগারেশনের একটি ব্যালান্সার বা অবজারভেটরি সেই আউটবাউন্ডগুলো বাছে যাদের ট্যাগ %1$s দিয়ে শুরু, যার মধ্যে exit-node-ও পড়ে, যে আউটবাউন্ডের মধ্য দিয়ে Aether কোর বাইরে সংযোগ করে; সেই সিলেক্টর বদলান</string>
     <string name="aether_custom_invalid_command">aetherCommand অবশ্যই Aether কোরের কমান্ড লাইন টেক্সট হিসেবে হতে হবে, --bind এর পরে যে ঠিকানায় এটি শোনে সেটিসহ: %1$s</string>
     <string name="title_aether_core">Aether কোর</string>
-    <string name="summary_aether_core">CluvexStudio-এর WARP ক্লায়েন্ট, AGPL-3.0 লাইসেন্সে অন্তর্ভুক্ত। সোর্স কোড খুলতে ট্যাপ করুন।</string>
+    <string name="summary_aether_core">ParhamNG-এর WARP ক্লায়েন্ট, AGPL-3.0 লাইসেন্সে অন্তর্ভুক্ত। সোর্স কোড খুলতে ট্যাপ করুন।</string>
     <string-array name="aether_scan_entries">
         <item>টার্বো</item>
         <item>ভারসাম্যপূর্ণ</item>

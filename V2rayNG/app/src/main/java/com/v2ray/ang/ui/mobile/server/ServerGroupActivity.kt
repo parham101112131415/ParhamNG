@@ -66,7 +66,7 @@ class ServerGroupActivity : BaseComponentActivity() {
     private val editGuid by lazy { intent.getStringExtra("guid").orEmpty() }
     private val subscriptionId by lazy { intent.getStringExtra("subscriptionId") }
 
-    /** PattNG: the save, which outlives this activity when it is recreated, see [ServerGroupViewModel]. */
+    /** ParhamNG: the save, which outlives this activity when it is recreated, see [ServerGroupViewModel]. */
     private val viewModel: ServerGroupViewModel by viewModels {
         viewModelFactory {
             initializer {
@@ -77,7 +77,7 @@ class ServerGroupActivity : BaseComponentActivity() {
 
     @Composable
     override fun ScreenContent() {
-        // PattNG: read off the main thread, see ProfileEditorViewModel.isRunning; no delete is offered until it is known.
+        // ParhamNG: read off the main thread, see ProfileEditorViewModel.isRunning; no delete is offered until it is known.
         val running by viewModel.isRunning.collectAsStateWithLifecycle()
         val opened by viewModel.opened.collectAsStateWithLifecycle()
         EditorOutcomeEffect(
@@ -96,7 +96,7 @@ class ServerGroupActivity : BaseComponentActivity() {
                 }
             }
         )
-        // PattNG: the group, the subscriptions and the names of the profiles are read off the main thread; until they are,
+        // ParhamNG: the group, the subscriptions and the names of the profiles are read off the main thread; until they are,
         // the screen waits.
         val group = opened
         if (group == null) {
@@ -115,7 +115,7 @@ class ServerGroupActivity : BaseComponentActivity() {
             initialRemarks = group.remarks,
             initialFilter = group.filter,
             initialType = group.type,
-            // PattNG: the subscription is picked by its key: a group of a subscription gone, or a new one, starts on all.
+            // ParhamNG: the subscription is picked by its key: a group of a subscription gone, or a new one, starts on all.
             initialSubscriptionId = subscriptions.pick(group.pickedSubscription).id,
             initialTestOutbounds = group.testOutbounds,
             initialFallbackTag = group.fallbackTag,
@@ -129,7 +129,7 @@ class ServerGroupActivity : BaseComponentActivity() {
     }
 
     /**
-     * PattNG: the screen closes only once the save or the delete that runs has written, telling the screen it returns
+     * ParhamNG: the screen closes only once the save or the delete that runs has written, telling the screen it returns
      * to what it did, see [com.v2ray.ang.vm.EditorViewModel.leaveScreen].
      */
     override fun finish() {
@@ -186,7 +186,7 @@ fun ServerGroupScreen(
     var isRemarksError by rememberSaveable { mutableStateOf(false) }
     var filter by rememberSaveable { mutableStateOf(initialFilter) }
     var typeValue by rememberSaveable { mutableStateOf(typeEntries.getOrNull(initialType).orEmpty()) }
-    // PattNG: the subscription picked, by its key; the list shows it by its label.
+    // ParhamNG: the subscription picked, by its key; the list shows it by its label.
     var subscriptionId by rememberSaveable { mutableStateOf(initialSubscriptionId) }
     val pickedSubscription = subscriptions.pick(subscriptionId)
     var testOutbounds by rememberSaveable { mutableStateOf(initialTestOutbounds) }

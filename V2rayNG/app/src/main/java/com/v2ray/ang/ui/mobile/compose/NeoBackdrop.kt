@@ -16,13 +16,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import com.kyant.backdrop.backdrops.LayerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
 import kotlin.random.Random
 
 /**
@@ -43,8 +47,9 @@ private val VoidBlack = Color(0xFF0B0B0F)
 
 private const val SPARK_LIFE_MS = 550L
 private const val SPARK_COUNT = 9
-private const val EMBER_COUNT = 10
-private const val IDLE_STEP_MS = 66L
+private const val VEIN_COUNT = 3
+private const val EMBER_COUNT = 26
+private const val IDLE_STEP_MS = 400L
 private const val BURST_STEP_MS = 16L
 
 private val SparkEase = CubicBezierEasing(0.1f, 0.7f, 0.3f, 1f)
@@ -54,6 +59,7 @@ private class TapSpark(val x: Float, val y: Float, val born: Long, val dx: Float
 @Composable
 fun NeoBackdrop(
     modifier: Modifier = Modifier,
+    backdrop: LayerBackdrop? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
     val sparks = remember { mutableStateListOf<TapSpark>() }
@@ -107,7 +113,11 @@ fun NeoBackdrop(
                 }
             }
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
+        ) {
             drawNeoBackdrop(clock.longValue)
         }
         content()
@@ -129,8 +139,8 @@ private fun DrawScope.drawNeoBackdrop(now: Long) {
     drawRect(
         brush = Brush.radialGradient(
             colors = listOf(
-                BloodRed.copy(alpha = 0.18f + 0.09f * breathe),
-                BloodRed.copy(alpha = 0.05f + 0.03f * breathe),
+                BloodRed.copy(alpha = 0.26f + 0.12f * breathe),
+                BloodRed.copy(alpha = 0.09f + 0.05f * breathe),
                 Color.Transparent
             ),
             center = Offset(w * (0.5f + 0.16f * cos(t * 0.21f)), h * (0.30f + 0.10f * sin(t * 0.29f))),
@@ -147,6 +157,28 @@ private fun DrawScope.drawNeoBackdrop(now: Long) {
             radius = w * (0.55f + 0.04f * breathe)
         )
     )
+
+    // ParhamNG: molten veins creeping through the black — three slow sine paths, no allocations
+    // beyond the path objects themselves, so the effect stays cheap.
+    for (i in 0 until VEIN_COUNT) {
+        val phase = i * 1.9f
+        val baseY = h * (0.18f + 0.26f * i)
+        val path = Path()
+        var x = -20f
+        path.moveTo(x, baseY)
+        while (x < w + 20f) {
+            x += 26f
+            val y = baseY +
+                sin(x / (90f + i * 40f) + t * (0.22f + 0.05f * i) + phase) * (18f + i * 7f) +
+                sin(x / 33f + t * 0.4f + phase) * 3.5f
+            path.lineTo(x, y)
+        }
+        drawPath(
+            path = path,
+            color = BloodRed.copy(alpha = 0.10f + 0.05f * sin(t * 0.6f + phase).coerceAtLeast(0f)),
+            style = Stroke(width = (1.1f + i * 0.5f) * density)
+        )
+    }
 
     // embers drifting up through the dark
     for (i in 0 until EMBER_COUNT) {

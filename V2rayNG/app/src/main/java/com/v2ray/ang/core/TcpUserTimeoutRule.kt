@@ -6,7 +6,7 @@ import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.enums.NetworkType
 
 /**
- * PattNG: where the tcpUserTimeout of a profile counts (PattN Common/TcpUserTimeoutRule.cs). Like the dialMode it goes
+ * ParhamNG: where the tcpUserTimeout of a profile counts (PattN Common/TcpUserTimeoutRule.cs). Like the dialMode it goes
  * to the sockopt of the outbound, in milliseconds, and Xray sets it on TCP sockets alone (TCP_USER_TIMEOUT; the fork
  * adds Windows TCP_MAXRTMS and macOS TCP_RXT_CONNDROPTIME), so the editors show it, a configuration writes it and a
  * link carries it only where the connection of the outbound is TCP. Elsewhere a value the profile holds is kept, unused.

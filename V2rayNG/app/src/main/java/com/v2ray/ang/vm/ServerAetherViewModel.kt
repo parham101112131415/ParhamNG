@@ -51,7 +51,7 @@ sealed interface AetherKeysCheck {
 }
 
 /**
- * PattNG: whether the screen, holding [current], holds still [checked], the profile a check of its keys was made on, as a
+ * ParhamNG: whether the screen, holding [current], holds still [checked], the profile a check of its keys was made on, as a
  * save would store them on [listenPort], the Aether listen port the screen holds, normalized, see [AetherFmt.normalize]:
  * a field the screen fills back in with its default when its activity is recreated, as a cleared ECH resolver, is no
  * edit, nor is the time a new profile was added, which the screen sets anew then.
@@ -213,11 +213,11 @@ class ServerAetherViewModel(
      * [AetherKeysCheck.SaveReady], or [AetherKeysCheck.Missing] for the screen to ask first. A profile that
      * runs Psiphon or Tor alone needs none. The profile it names as its exit-node is looked up first, as the
      * session will: one no profile, or several, have the name of by now, or one that gives no outbound, is
-     * [AetherKeysCheck.Refused]. PattNG: the outcome carries [held], the profile as the screen held it when it asked,
+     * [AetherKeysCheck.Refused]. ParhamNG: the outcome carries [held], the profile as the screen held it when it asked,
      * which [profile] is normalized from, so that the screen can tell whether it holds that one still.
      */
     fun checkKeysBeforeSave(profile: ProfileItem, held: ProfileItem = profile) {
-        // PattNG: a check a later one replaces, or one the screen has moved on from, would act on what it holds no more.
+        // ParhamNG: a check a later one replaces, or one the screen has moved on from, would act on what it holds no more.
         keysCheckJob?.cancel()
         keysCheckJob = viewModelScope.launch {
             val node = profile.aetherExitNode?.trim().orEmpty()

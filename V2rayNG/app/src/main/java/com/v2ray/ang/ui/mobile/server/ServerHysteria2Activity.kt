@@ -73,7 +73,7 @@ class ServerHysteria2Activity : BaseServerActivity() {
             isError = state.isPasswordError
         )
         val obfsOptions = listOf("none", "salamander", "gecko")
-        // PattNG: shown and picked by the rule the outbound goes by, see ServerUiState.shownHysteria2Obfs.
+        // ParhamNG: shown and picked by the rule the outbound goes by, see ServerUiState.shownHysteria2Obfs.
         val selectedObfs = state.shownHysteria2Obfs
         FormDropdownField(
             label = stringResource(R.string.server_obfs_type),

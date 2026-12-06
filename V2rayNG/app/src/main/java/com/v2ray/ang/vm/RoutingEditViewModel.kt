@@ -10,14 +10,14 @@ import kotlinx.coroutines.flow.StateFlow
 import java.util.UUID
 
 /**
- * PattNG: what the routing rule editor opens on: the [rule], null for a new one or one gone, the [outboundSuggestions]
+ * ParhamNG: what the routing rule editor opens on: the [rule], null for a new one or one gone, the [outboundSuggestions]
  * it offers beside the built-in outbounds, the names of the profiles but one named as a built-in outbound, and whether
  * a rule can match the app a connection comes from, [canUseProcess].
  */
 data class RuleOpening(val rule: RulesetItem?, val outboundSuggestions: List<String>, val canUseProcess: Boolean)
 
 /**
- * PattNG: the save and the delete of the routing rule editor, see [EditorViewModel]. The screen was opened at
+ * ParhamNG: the save and the delete of the routing rule editor, see [EditorViewModel]. The screen was opened at
  * [position], a negative one for a new rule, on the rule of [reopenedId] when it kept one, see [openedRule]. The rule is
  * written where it is found again by its id, see [RoutingEditSource.saveRule]: the list may have changed while the
  * editor was open.

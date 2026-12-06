@@ -93,7 +93,7 @@ private fun applyTestDelayResultsToRows(
 class MainViewModel(
     application: Application,
     private val savedStateHandle: SavedStateHandle,
-    // PattNG: the storage and the services, see MainDataSource, which a test replaces.
+    // ParhamNG: the storage and the services, see MainDataSource, which a test replaces.
     private val dataSource: MainDataSource = MainRepository(application as AngApplication),
 ) : BaseViewModel(application) {
 
@@ -125,18 +125,18 @@ class MainViewModel(
     private val serverOrderPersistenceJobs = mutableMapOf<String, Job>()
 
     /**
-     * PattNG: per group, the moves asked for and not stored yet, and the groups one of whose moves the storage refused,
+     * ParhamNG: per group, the moves asked for and not stored yet, and the groups one of whose moves the storage refused,
      * see [moveServer]. Concurrent, as a move's job may end on the thread its store ended on, as under an unconfined
      * dispatcher.
      */
     private val unstoredMoves = ConcurrentHashMap<String, Int>()
     private val refusedMoveGroups: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
-    /** PattNG: the number the last refusal of a move to be told got, see [MainUiState.moveRefusal]. */
+    /** ParhamNG: the number the last refusal of a move to be told got, see [MainUiState.moveRefusal]. */
     private val moveRefusals = AtomicInteger()
 
     /**
-     * PattNG: per group, the moves shown, and those settled, stored or refused, see [storeMove]. A reading of a group
+     * ParhamNG: per group, the moves shown, and those settled, stored or refused, see [storeMove]. A reading of a group
      * taken before every move shown was settled is held back, see [updateGroupUi], and the group is shown anew once its
      * moves are, see [moveServer]; [groupsReadEarly] names the groups waiting for that. A move is shown, and a reading
      * shown or held back, under [groupShowLock], one at a time.
@@ -147,7 +147,7 @@ class MainViewModel(
     private val groupShowLock = Any()
 
     /**
-     * PattNG: per group, the number the last reading got, in the order the readings were taken, which the cached list,
+     * ParhamNG: per group, the number the last reading got, in the order the readings were taken, which the cached list,
      * written with it, is too, and the number of the reading shown last: a reading older than the one shown is not
      * shown over it, see [updateGroupUi].
      */
@@ -167,7 +167,7 @@ class MainViewModel(
     private val initialPageReady = CompletableDeferred<Unit>()
 
     /**
-     * PattNG: the names the Aether editor gives the WARP protocols, which the rows of Aether profiles show. Declared
+     * ParhamNG: the names the Aether editor gives the WARP protocols, which the rows of Aether profiles show. Declared
      * before init, whose work off the main thread reads it: a delegate declared after it may not be there yet.
      */
     private val aetherProtocolLabel by lazy {
@@ -221,7 +221,7 @@ class MainViewModel(
 
             MainServiceEvent.StateStopSuccess -> updateRunningState(false)
             is MainServiceEvent.MeasureDelayResult -> {
-                // PattNG: the delay, then the IP lookup, of this request only; a late reply to an older one changes nothing.
+                // ParhamNG: the delay, then the IP lookup, of this request only; a late reply to an older one changes nothing.
                 if (!uiState.value.isRunning || !testRequests.answerCurrent(event.requestId)) return
                 _uiState.update { it.copy(isTesting = testRequests.isTesting, status = MainStatus.ConnectionTest(event.result)) }
             }
@@ -249,7 +249,7 @@ class MainViewModel(
             }
 
             is MainServiceEvent.MeasureDelayCancelled -> {
-                // PattNG: a test cancelled before its delay came in ends; a cancelled IP lookup leaves the delay shown.
+                // ParhamNG: a test cancelled before its delay came in ends; a cancelled IP lookup leaves the delay shown.
                 if (testRequests.completeCurrent(event.requestId)) resetTestStatus()
             }
 
@@ -448,7 +448,7 @@ class MainViewModel(
         }
 
     /**
-     * PattNG: the servers of a group as read, with how many of its moves were settled then, and the number of the reading,
+     * ParhamNG: the servers of a group as read, with how many of its moves were settled then, and the number of the reading,
      * see [updateGroupUi].
      */
     private class GroupReading(val servers: List<ServersCache>, val settledMoves: Int, val number: Int)
@@ -464,7 +464,7 @@ class MainViewModel(
             }
             val servers = buildServersCache(getServerGuidList(groupId))
             currentCoroutineContext().ensureActive()
-            // PattNG: under the group's load lock, which a move is stored under too, see [storeMove], and numbered in turn.
+            // ParhamNG: under the group's load lock, which a move is stored under too, see [storeMove], and numbered in turn.
             cacheMutex.withLock {
                 groupDataCache[groupId] = servers
                 val number = readingNumbers.merge(groupId, 1, Int::plus)!!
@@ -491,7 +491,7 @@ class MainViewModel(
     }
 
     /**
-     * Shows [reading] of the group [groupId]. PattNG: as [readingFate] decides: not over a newer reading shown, and not
+     * Shows [reading] of the group [groupId]. ParhamNG: as [readingFate] decides: not over a newer reading shown, and not
      * when a move of the group was shown that was not settled when the group was read, which the reading would undo on
      * the screen; the group is then shown anew once its moves are settled, see [moveServer], or at once when they are
      * by now. Nor when the search changed while it was filtered: the group is then read and filtered anew.
@@ -526,7 +526,7 @@ class MainViewModel(
         if (readAgain) viewModelScope.launch { showGroupAnew(groupId) }
     }
 
-    /** PattNG: reads the group [groupId] anew and shows it, see [updateGroupUi]. */
+    /** ParhamNG: reads the group [groupId] anew and shows it, see [updateGroupUi]. */
     private suspend fun showGroupAnew(groupId: String) {
         val reading = withContext(ioDispatcher) { loadGroup(groupId) }
         withContext(defaultDispatcher) { updateGroupUi(groupId, reading) }
@@ -735,7 +735,7 @@ class MainViewModel(
                         if (uiState.value.selectedGroupId.isEmpty() && uiState.value.searchQuery.isEmpty()) {
                             removeAllServer()
                         } else {
-                            // PattNG: what the storage removed, a profile it refused to remove staying.
+                            // ParhamNG: what the storage removed, a profile it refused to remove staying.
                             currentServers().count { removeServer(it.guid) }
                         }
                     viewModelScope.launch(ioDispatcher) {
@@ -766,7 +766,7 @@ class MainViewModel(
                             if (!seen.add(identity)) duplicates += server.guid
                         }
                     }
-                    // PattNG: what the storage removed, a profile it refused to remove staying.
+                    // ParhamNG: what the storage removed, a profile it refused to remove staying.
                     val removed = duplicates.count { removeServer(it) }
                     setupGroupTab(forceRefresh = true)
                     toast(getString(R.string.title_del_duplicate_config_count, removed))
@@ -880,7 +880,7 @@ class MainViewModel(
         filterJob?.cancel()
         filterJob = viewModelScope.launch(defaultDispatcher) {
             delay(300)
-            // PattNG: with how many of each group's moves were settled when it was cached, and the number of the reading it
+            // ParhamNG: with how many of each group's moves were settled when it was cached, and the number of the reading it
             // is, see [updateGroupUi].
             val snapshot = cacheMutex.withLock {
                 groupDataCache.mapValues { (groupId, servers) ->
@@ -910,7 +910,7 @@ class MainViewModel(
             return
         }
         viewModelScope.launch(ioDispatcher) {
-            // PattNG: a removal the storage refused is told; the list, shown anew, keeps the profile.
+            // ParhamNG: a removal the storage refused is told; the list, shown anew, keeps the profile.
             if (!removeServer(guid)) toastError(R.string.toast_failure)
             cacheMutex.withLock { groupDataCache.clear() }
             setupGroupTab(forceRefresh = true).join()
@@ -919,7 +919,7 @@ class MainViewModel(
 
     /**
      * Shows the profile [fromGuid] names where the one [toGuid] names stands, and stores it there; the job storing it,
-     * null when nothing moved. PattNG: by the two guids, see [storeMove], even when the screen closes right after. A
+     * null when nothing moved. ParhamNG: by the two guids, see [storeMove], even when the screen closes right after. A
      * move the storage refused is told, see [MainUiState.moveRefusal], once, when the group's last move asked for is
      * stored, and the groups are shown anew, as stored, so that the reading comes after every move queued behind the
      * refused one. Not in the list of every group, [groupId] empty, which is no stored list.
@@ -940,7 +940,7 @@ class MainViewModel(
         }
         // A drag emits several moves; each is stored once the one before it is, in the order they were made.
         val previousPersistenceJob = serverOrderPersistenceJobs[groupId]
-        // PattNG: begun at once, on the main thread the move comes on, and the store kept from cancellation, so that a
+        // ParhamNG: begun at once, on the main thread the move comes on, and the store kept from cancellation, so that a
         // screen closing right after neither stops it nor keeps it from starting.
         return viewModelScope.launch {
             val moved = withContext(NonCancellable + ioDispatcher) {
@@ -948,7 +948,7 @@ class MainViewModel(
                 storeMove(groupId, fromGuid, toGuid)
             }
             if (!moved) refusedMoveGroups += groupId
-            // PattNG: once the group's last move asked for is settled: a refusal among them told, and the groups read anew;
+            // ParhamNG: once the group's last move asked for is settled: a refusal among them told, and the groups read anew;
             // or else a reading held back for them taken anew, see [updateGroupUi].
             val (refused, readEarly) = synchronized(groupShowLock) {
                 if (unstoredMoves.merge(groupId, -1, Int::plus) != 0) {
@@ -968,7 +968,7 @@ class MainViewModel(
     }
 
     /**
-     * PattNG: stores the move of the profile [fromGuid] names to where the one [toGuid] names stands, in the list of
+     * ParhamNG: stores the move of the profile [fromGuid] names to where the one [toGuid] names stands, in the list of
      * [groupId] as stored then, see [moveServerInGroup], so that a profile an update stored, or a removal took
      * away, meanwhile is not undone, and makes it in the group's cached list too, under the group's load lock, see
      * [loadGroup]: a reading of the group comes before the move is stored or after it is cached, so the cached list stays
@@ -985,7 +985,7 @@ class MainViewModel(
                         }
                     }
                 }
-                // PattNG: settled, stored or refused: a reading from now on has it as stored, see [updateGroupUi].
+                // ParhamNG: settled, stored or refused: a reading from now on has it as stored, see [updateGroupUi].
                 settledMoves.merge(groupId, 1, Int::plus)
             }
             moved
@@ -1130,7 +1130,7 @@ class MainViewModel(
     }
 
     // ---------- Encapsulated Storage Helpers ----------
-    // PattNG: through [dataSource], which a test replaces, see MainViewModelServersChangedTest.
+    // ParhamNG: through [dataSource], which a test replaces, see MainViewModelServersChangedTest.
     private fun getSelectedSubscriptionId(): String =
         dataSource.getSelectedSubscriptionId()
 
@@ -1160,7 +1160,7 @@ class MainViewModel(
     private fun decodeSubscription(id: String) =
         dataSource.getSubscriptionItem(id)
 
-    /** PattNG: false when the storage refused it, which leaves the profile as it was. */
+    /** ParhamNG: false when the storage refused it, which leaves the profile as it was. */
     private fun removeServer(guid: String): Boolean =
         dataSource.removeServer(guid)
 
@@ -1171,7 +1171,7 @@ class MainViewModel(
         dataSource.removeInvalidServerByGuid(guid)
 
     /**
-     * PattNG: moves the profile [fromGuid] names to where the one [toGuid] names stands in the stored list of [groupId];
+     * ParhamNG: moves the profile [fromGuid] names to where the one [toGuid] names stands in the stored list of [groupId];
      * false when the storage refused it, which leaves the list as it was.
      */
     private fun moveServerInGroup(groupId: String, fromGuid: String, toGuid: String): Boolean =
@@ -1226,16 +1226,16 @@ class MainViewModel(
         dataSource.cancelAllPing()
     }
 
-    /** PattNG: the items of the string array [resId], as the app's language has them. */
+    /** ParhamNG: the items of the string array [resId], as the app's language has them. */
     private fun getStringArray(resId: Int): List<String> =
         dataSource.getStringArray(resId)
 
-    /** PattNG: asks the service for its state, see [MainDataSource.queryServiceState]. */
+    /** ParhamNG: asks the service for its state, see [MainDataSource.queryServiceState]. */
     private fun queryServiceState() {
         dataSource.queryServiceState()
     }
 
-    /** PattNG: a test nobody took is told as cancelled, and as a service that is not running, see MainRepository. */
+    /** ParhamNG: a test nobody took is told as cancelled, and as a service that is not running, see MainRepository. */
     private fun testCurrentServerRealPingService(requestId: String) {
         dataSource.testCurrentServerRealPing(requestId)
     }
@@ -1251,7 +1251,7 @@ class MainViewModel(
         }
     }
 
-    /** PattNG: what becomes of a reading of a group, see [readingFate]. */
+    /** ParhamNG: what becomes of a reading of a group, see [readingFate]. */
     internal enum class ReadingFate { SHOW, OVERTAKEN, HOLD_UNTIL_SETTLED, READ_AGAIN }
 
     companion object {
@@ -1259,7 +1259,7 @@ class MainViewModel(
         private const val TEST_RESULT_FLUSH_INTERVAL_MS = 500L
 
         /**
-         * PattNG: what becomes of a reading of a group numbered [number] when the one shown last is [lastShown], taken
+         * ParhamNG: what becomes of a reading of a group numbered [number] when the one shown last is [lastShown], taken
          * when [settledWhenRead] of the group's moves were settled, now that [shownMoves] were shown and [unsettledMoves]
          * of them are not settled yet, and filtered as the search stands now or not, [filteredAsSearched]: one older than
          * the one shown is not shown over it; one that a move shown since it was taken overtook waits until the group's

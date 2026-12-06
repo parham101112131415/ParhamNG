@@ -55,7 +55,7 @@ object CoreConfigManager {
             if (lacksMainOutbound(v2rayConfig)) return mainOutboundFailure(context, guid)
             unbuiltRoutingTarget(v2rayConfig)?.let { return routingTargetFailure(context, guid, it) }
             unbuiltGroupFallback(v2rayConfig)?.let { return groupFallbackFailure(context, guid, it) }
-            // PattNG: what the Aether core sends out leaves through Xray.
+            // ParhamNG: what the Aether core sends out leaves through Xray.
             val secondaryPort = AetherCoreManager.secondarySocksPort
             val core = (dependency as? AetherDependency.Single)?.core?.let {
                 if (lacksChainHop(it, v2rayConfig.outbounds)) return chainHopFailure(context, guid)
@@ -87,7 +87,7 @@ object CoreConfigManager {
      */
     fun getV2rayConfig4Speedtest(context: Context, guid: String): ConfigResult {
         try {
-            // PattNG: the profiles routing rules send to are left out, which a test does not measure and whose chains
+            // ParhamNG: the profiles routing rules send to are left out, which a test does not measure and whose chains
             // could lend the core under test an exit-node of theirs.
             val configContext = CoreConfigContextBuilder.build(context, guid, routingTargets = false)
                 ?: return ConfigResult(
@@ -395,7 +395,7 @@ object CoreConfigManager {
     }
 
     /**
-     * PattNG: the hops of a proxy chain, [hops] in order, each with its outbound as [convert] builds it; null when
+     * ParhamNG: the hops of a proxy chain, [hops] in order, each with its outbound as [convert] builds it; null when
      * there are none, or when a hop builds no outbound. A chain is built whole or not at all: without one of its hops it
      * would carry the traffic a shorter way than it names. Not built, a chain that is the main server is refused, see
      * [lacksMainOutbound], and so is the session for one that is a routing target, as for any target that cannot be
@@ -410,7 +410,7 @@ object CoreConfigManager {
     /**
      * Build and insert a multi-hop chain entry.
      *
-     * PattNG: an Aether hop dials through no hop by its outbound, which only reaches the core on the
+     * ParhamNG: an Aether hop dials through no hop by its outbound, which only reaches the core on the
      * loopback address; the core dials out through the hop after it instead, whose outbound, as built
      * here, becomes the core's exit-node by its tag alone, see [routeAetherThroughXray]. A second chain
      * whose Aether hop dials out through the same hops leaves its own copy of that hop under its tag.
@@ -552,7 +552,7 @@ object CoreConfigManager {
             return firstMemberTag
         }
         return if (strategyType.supportsObservatory && profile.policyGroupTestOutbounds != false) {
-            // PattNG: the name the outbound built for the fallback is tagged with.
+            // ParhamNG: the name the outbound built for the fallback is tagged with.
             CoreConfigContextBuilder.fallbackNameOf(profile)
                 ?.takeIf { it != AppConfig.TAG_PROXY }
             // Xray excludes dead random/roundRobin candidates only when fallbackTag is set;
@@ -579,7 +579,7 @@ object CoreConfigManager {
     }
 
     /**
-     * PattNG: what a latency test of [resolvedOutbounds], its primary and the fallback of a group that is the primary,
+     * ParhamNG: what a latency test of [resolvedOutbounds], its primary and the fallback of a group that is the primary,
      * refuses for their Aether cores, as the session refuses it, though it measures the primary alone: a chain of the
      * fallback with another Aether profile, say, whose hop tagged exit-node would pass for the tested core's. Null when
      * it refuses nothing.
@@ -588,7 +588,7 @@ object CoreConfigManager {
         AetherDependency.of(resolvedOutbounds).takeUnless { it == AetherDependency.None || it is AetherDependency.Single }
 
     /**
-     * The outbounds of a latency test, without mux but over xdrive. PattNG: and passing every name on as it is,
+     * The outbounds of a latency test, without mux but over xdrive. ParhamNG: and passing every name on as it is,
      * whatever their profiles set: a test has no DNS, so a name an outbound had Xray look up would be asked of the
      * phone's own resolver, outside the tunnel the test measures.
      */
@@ -614,7 +614,7 @@ object CoreConfigManager {
         core: AetherCore?,
     ): ConfigResult {
         v2rayConfig.aetherCommand = core?.command
-        // PattNG: the ECH outbounds of the profiles get their tags and go after every other outbound, as written
+        // ParhamNG: the ECH outbounds of the profiles get their tags and go after every other outbound, as written
         val content = when (val serialized = EchOutbound.serialize(v2rayConfig)) {
             is EchOutbound.Result.Done -> serialized.content
             is EchOutbound.Result.Invalid -> return echOutboundFailure(configContext.guid, serialized, when (serialized.error) {
@@ -638,7 +638,7 @@ object CoreConfigManager {
     }
 
     /**
-     * PattNG: has what the Aether [core] sends out leave through Xray: the secondary-socks inbound on
+     * ParhamNG: has what the Aether [core] sends out leave through Xray: the secondary-socks inbound on
      * [port], three above the Aether listen port, after the other inbounds, with no sniffing; the
      * exit-node of the core, after the other outbounds, unless a hop of a chain the core dials out
      * through is the exit-node already, see [handleProxyChainResolvedOutbound]: the outbound of the
@@ -682,7 +682,7 @@ object CoreConfigManager {
         return core.through(port)
     }
 
-    /** PattNG: a configuration with an inbound of its own on the secondary-socks [port], as a failure whose message is meant for the screen. */
+    /** ParhamNG: a configuration with an inbound of its own on the secondary-socks [port], as a failure whose message is meant for the screen. */
     private fun secondaryPortFailure(context: Context, guid: String, port: Int): ConfigResult {
         LogUtil.w(AppConfig.TAG, "An inbound of the configuration listens on the Aether secondary SOCKS port $port, guid=$guid")
         return ConfigResult(
@@ -694,14 +694,14 @@ object CoreConfigManager {
     }
 
     /**
-     * PattNG: true when a configuration on an Aether core, [dependency], has among [outbounds] a routing
+     * ParhamNG: true when a configuration on an Aether core, [dependency], has among [outbounds] a routing
      * target or a fallback named exit-node, an outbound tag of its own. That tag is the one the core
      * dials out by: the core would take that profile for its exit-node, or dial into itself.
      */
     internal fun takesExitNodeName(dependency: AetherDependency, outbounds: List<CoreConfigContext.ResolvedOutbound>): Boolean =
         dependency is AetherDependency.Single && outbounds.any { it.tag == AppConfig.TAG_EXIT_NODE }
 
-    /** PattNG: see [takesExitNodeName], as a failure whose message is meant for the screen. */
+    /** ParhamNG: see [takesExitNodeName], as a failure whose message is meant for the screen. */
     private fun exitNodeNameFailure(context: Context, guid: String): ConfigResult {
         LogUtil.w(AppConfig.TAG, "A routing target or a fallback is named ${AppConfig.TAG_EXIT_NODE}, the tag of the Aether exit-node, guid=$guid")
         return ConfigResult(
@@ -713,14 +713,14 @@ object CoreConfigManager {
     }
 
     /**
-     * PattNG: true when [core] dials out through a hop of its proxy chain, but [outbounds] have no
+     * ParhamNG: true when [core] dials out through a hop of its proxy chain, but [outbounds] have no
      * exit-node: the hop could not be built, and the core would reach WARP without it.
      */
     internal fun lacksChainHop(core: AetherCore, outbounds: List<V2rayConfig.OutboundBean>): Boolean =
         core.exit.hops != null && outbounds.none { it.tag == AppConfig.TAG_EXIT_NODE }
 
     /**
-     * PattNG: why [core], which dials out through a profile chosen as its exit-node, see [AetherExit.node],
+     * ParhamNG: why [core], which dials out through a profile chosen as its exit-node, see [AetherExit.node],
      * cannot, as [nodeOutbound] tells: no profile has its name any more, several have it, or it gives no
      * outbound. Null when it can, and when the node does not count: [outbounds] have the exit-node already,
      * as a chain's hop would be, or the core names an upstream of its own and dials out through no exit-node.
@@ -737,7 +737,7 @@ object CoreConfigManager {
     }
 
     /**
-     * PattNG: [core] with the content of the profile its exit-node names, as [nodeOutbound] built it, see
+     * ParhamNG: [core] with the content of the profile its exit-node names, as [nodeOutbound] built it, see
      * [AetherExit.nodeContent]; as it is when it names none, or the profile gave no outbound.
      */
     internal fun withNodeContent(core: AetherCore, nodeOutbound: (String) -> ExitNodeOutbound): AetherCore {
@@ -746,13 +746,13 @@ object CoreConfigManager {
         return core.copy(exit = core.exit.copy(nodeContent = content))
     }
 
-    /** PattNG: [lookup], asked once for each name however often a name is asked for, see [getV2rayConfig]. */
+    /** ParhamNG: [lookup], asked once for each name however often a name is asked for, see [getV2rayConfig]. */
     internal fun lookedUpOnce(lookup: (String) -> ExitNodeOutbound): (String) -> ExitNodeOutbound {
         val found = HashMap<String, ExitNodeOutbound>()
         return { name -> found.getOrPut(name) { lookup(name) } }
     }
 
-    /** PattNG: see [exitNodeProblem], as a failure whose message, which names the exit-node of [core], is meant for the screen. */
+    /** ParhamNG: see [exitNodeProblem], as a failure whose message, which names the exit-node of [core], is meant for the screen. */
     private fun exitNodeFailure(context: Context, guid: String, core: AetherCore, problem: ExitNodeOutbound.Problem): ConfigResult {
         LogUtil.w(AppConfig.TAG, "The exit-node profile the Aether core dials out through gives no exit-node ($problem), guid=$guid")
         return ConfigResult(
@@ -764,7 +764,7 @@ object CoreConfigManager {
     }
 
     /**
-     * PattNG: [unresolved], a name by which a proxy chain, the subscription around a profile, a routing rule or the
+     * ParhamNG: [unresolved], a name by which a proxy chain, the subscription around a profile, a routing rule or the
      * fallback of a policy group names a profile, and which no profile has any more, as after it was renamed or
      * deleted, several have, as a chain's hop, one without a server address has, or, as a chain's hop or a fallback,
      * only a profile of a type it cannot be has, see [CoreConfigContext.UnresolvedName], as a failure whose message,
@@ -781,7 +781,7 @@ object CoreConfigManager {
         )
     }
 
-    /** PattNG: see [lacksChainHop], as a failure whose message is meant for the screen. */
+    /** ParhamNG: see [lacksChainHop], as a failure whose message is meant for the screen. */
     private fun chainHopFailure(context: Context, guid: String): ConfigResult {
         LogUtil.w(AppConfig.TAG, "The chain hop the Aether core dials out through could not be built, guid=$guid")
         return ConfigResult(
@@ -793,7 +793,7 @@ object CoreConfigManager {
     }
 
     /**
-     * PattNG: whether [v2rayConfig], built for a profile, has neither the outbound tagged proxy nor the balancer of a
+     * ParhamNG: whether [v2rayConfig], built for a profile, has neither the outbound tagged proxy nor the balancer of a
      * policy group that is the main server: the main server could not be built, its outbound skipped with a warning,
      * and Xray would send what no rule sends elsewhere out by the first outbound left, which is direct, while the app
      * shows the profile connected; what a rule sends to proxy it would drop. A custom configuration is never built
@@ -803,7 +803,7 @@ object CoreConfigManager {
         v2rayConfig.outbounds.none { it.tag == AppConfig.TAG_PROXY } &&
             v2rayConfig.routing.balancers.orEmpty().none { it.tag == AppConfig.TAG_BALANCER }
 
-    /** PattNG: see [lacksMainOutbound], as a failure whose message is meant for the screen. */
+    /** ParhamNG: see [lacksMainOutbound], as a failure whose message is meant for the screen. */
     private fun mainOutboundFailure(context: Context, guid: String): ConfigResult {
         LogUtil.w(AppConfig.TAG, "The main server produced no outbound, guid=$guid")
         return ConfigResult(
@@ -815,7 +815,7 @@ object CoreConfigManager {
     }
 
     /**
-     * PattNG: the name a rule of [v2rayConfig], built for a profile, sends traffic to that the configuration has no
+     * ParhamNG: the name a rule of [v2rayConfig], built for a profile, sends traffic to that the configuration has no
      * outbound of: the profile of that name, a routing target, could not be built, as a chain with a hop that cannot be,
      * say. Null when every rule has its outbound, or the balancer of a group in its place. The session is refused for
      * it, as for a target whose name no profile has, rather than send the rule's traffic another way than it names.
@@ -825,7 +825,7 @@ object CoreConfigManager {
             rule.outboundTag?.takeIf { tag -> lacksOutbound(v2rayConfig, tag) }
         }
 
-    /** PattNG: see [unbuiltRoutingTarget], as a failure whose message, which names [target], is meant for the screen. */
+    /** ParhamNG: see [unbuiltRoutingTarget], as a failure whose message, which names [target], is meant for the screen. */
     private fun routingTargetFailure(context: Context, guid: String, target: String): ConfigResult {
         LogUtil.w(AppConfig.TAG, "The routing target '$target' could not be built; the session is refused, guid=$guid")
         return ConfigResult(
@@ -837,7 +837,7 @@ object CoreConfigManager {
     }
 
     /**
-     * PattNG: the name of the profile a policy group of [v2rayConfig], built for a profile, falls back to that the
+     * ParhamNG: the name of the profile a policy group of [v2rayConfig], built for a profile, falls back to that the
      * configuration has no outbound of: that profile could not be built, as a chain with a hop that cannot be, say. Null
      * when every group falls back to an outbound that is there, or to none. Xray would drop the group's traffic whenever
      * its probes find no member alive, rather than send it by the fallback the group names; the session is refused for
@@ -849,7 +849,7 @@ object CoreConfigManager {
             balancer.fallbackTag?.takeIf { tag -> lacksOutbound(v2rayConfig, tag) }
         }
 
-    /** PattNG: see [unbuiltGroupFallback], as a failure whose message, which names [fallback], is meant for the screen. */
+    /** ParhamNG: see [unbuiltGroupFallback], as a failure whose message, which names [fallback], is meant for the screen. */
     private fun groupFallbackFailure(context: Context, guid: String, fallback: String): ConfigResult {
         LogUtil.w(AppConfig.TAG, "The policy group fallback '$fallback' could not be built; the session is refused, guid=$guid")
         return ConfigResult(
@@ -860,12 +860,12 @@ object CoreConfigManager {
         )
     }
 
-    /** PattNG: whether [tag], which traffic is sent to, names neither a built-in outbound nor an outbound of [v2rayConfig]. */
+    /** ParhamNG: whether [tag], which traffic is sent to, names neither a built-in outbound nor an outbound of [v2rayConfig]. */
     private fun lacksOutbound(v2rayConfig: V2rayConfig, tag: String): Boolean =
         tag.isNotBlank() && tag !in AppConfig.BUILTIN_OUTBOUND_TAGS && v2rayConfig.outbounds.none { it.tag == tag }
 
     /**
-     * PattNG: a custom configuration with a balancer or an observatory that would pick the exit-node by
+     * ParhamNG: a custom configuration with a balancer or an observatory that would pick the exit-node by
      * [selector], see [AetherDependency.routeThroughXray], as a failure whose message is meant for the screen.
      */
     private fun exitNodeSelectorFailure(context: Context, guid: String, selector: String): ConfigResult {
@@ -878,7 +878,7 @@ object CoreConfigManager {
         )
     }
 
-    /** PattNG: a configuration whose ECH outbound cannot be used, as a failure whose message is meant for the screen. */
+    /** ParhamNG: a configuration whose ECH outbound cannot be used, as a failure whose message is meant for the screen. */
     private fun echOutboundFailure(guid: String, result: EchOutbound.Result, message: String): ConfigResult {
         LogUtil.w(AppConfig.TAG, "ECH outbound cannot be used: $result, guid=$guid")
         return ConfigResult(status = false, guid = guid, errorMessage = message, localizedError = true)
@@ -1049,7 +1049,7 @@ object CoreConfigManager {
         if (MmkvManager.decodeSettingsBool(AppConfig.PREF_FAKE_DNS_ENABLED, true)) {
             val routingDomains = fakeDnsDomains(configContext)
             // fakedns with all domains to make it always top priority
-            // PattNG: no "fakedns" block, so Xray-core applies its default fake IP pools
+            // ParhamNG: no "fakedns" block, so Xray-core applies its default fake IP pools
             v2rayConfig.dns?.servers?.add(
                 0,
                 V2rayConfig.DnsBean.ServersBean(
@@ -1061,7 +1061,7 @@ object CoreConfigManager {
 
         if (SettingsManager.isVpnMode()) {
             //hev-socks5-tunnel dns routing
-            // PattNG: kept with Xray-core's TUN too, for the root LAN sharing and the clients of the local proxy,
+            // ParhamNG: kept with Xray-core's TUN too, for the root LAN sharing and the clients of the local proxy,
             // whenever the core keeps that inbound
             if (SettingsManager.isLocalProxyKept()) {
                 v2rayConfig.routing.rules.add(
@@ -1098,7 +1098,7 @@ object CoreConfigManager {
     }
 
     /**
-     * PattNG: the domains the fakedns server lists: the routing domains alone, a blocked one aside, as each has DNS
+     * ParhamNG: the domains the fakedns server lists: the routing domains alone, a blocked one aside, as each has DNS
      * servers of its own, see [buildDnsFromRoutingRules], as upstream lists since #6522. Upstream listed geosite:cn too
      * before. With disableFallbackIfMatch, a geosite:cn domain that no rule names then matched fakedns alone, which the
      * core skips when it looks a name up itself (a targetStrategy, as an Aether profile's ForceIPv4v6 through WARP, or
@@ -1311,7 +1311,7 @@ object CoreConfigManager {
         val domesticDns = SettingsManager.getDomesticDnsServers()
 
         val hosts = buildDnsHostsFromRoutingRules(configContext)
-        // PattNG: off unless turned on. It changes the DNS only once the last two rules give a region, see
+        // ParhamNG: off unless turned on. It changes the DNS only once the last two rules give a region, see
         // CoreConfigContextBuilder.calculateRoutingRegionForDns, which the Iran preset's never do.
         val validateRegion = MmkvManager.decodeSettingsBool(AppConfig.PREF_DNS_VALIDATE_REGION, false) == true
         buildDnsFromRoutingRules(
@@ -1342,7 +1342,7 @@ object CoreConfigManager {
 
         // DNS routing, inserted at the top so user rules cannot hijack DNS module queries
         val dnsRouteRules = mutableListOf<V2rayConfig.RoutingBean.RulesBean>()
-        // PattNG: only when a server queries as domestic-dns, so that no rule names a tag that nothing has
+        // ParhamNG: only when a server queries as domestic-dns, so that no rule names a tag that nothing has
         if (servers.any { it is V2rayConfig.DnsBean.ServersBean && it.tag == AppConfig.TAG_DOMESTIC_DNS }) {
             dnsRouteRules.add(
                 V2rayConfig.RoutingBean.RulesBean(
@@ -1529,7 +1529,7 @@ object CoreConfigManager {
 
 
     /**
-     * Resolve outbound domains to IPs and write resolved hosts to DNS map. PattNG: of [outbounds] alone when given.
+     * Resolve outbound domains to IPs and write resolved hosts to DNS map. ParhamNG: of [outbounds] alone when given.
      */
     private fun resolveOutboundDomainsToHosts(v2rayConfig: V2rayConfig, outbounds: List<V2rayConfig.OutboundBean>? = null) {
         if (MmkvManager.decodeSettingsString(AppConfig.PREF_OUTBOUND_DOMAIN_RESOLVE_METHOD, AppConfig.DEFAULT_OUTBOUND_DOMAIN_RESOLVE_METHOD) != "1") {
@@ -1584,7 +1584,7 @@ object CoreConfigManager {
     ): V2rayConfig.OutboundBean? {
         if (entry.profile.configType == EConfigType.CUSTOM_OUTBOUND) {
             MmkvManager.decodeServerRaw(entry.guid)?.let {
-                // PattNG: carrying the outbound as written, which goes into the configuration, see CustomOutboundFmt
+                // ParhamNG: carrying the outbound as written, which goes into the configuration, see CustomOutboundFmt
                 return CustomOutboundFmt.toOutbound(it)
             }
             return null
@@ -1698,7 +1698,7 @@ object CoreConfigManager {
             rule.balancerTag = balancerTag
         }
 
-        // PattNG: a target that could not be built keeps its name here rather than fall back to proxy, the main server,
+        // ParhamNG: a target that could not be built keeps its name here rather than fall back to proxy, the main server,
         // which would send the rule's traffic another way than it names: the session is refused for it, see
         // unbuiltRoutingTarget. A latency test, which leaves the targets out, clears the rules.
 

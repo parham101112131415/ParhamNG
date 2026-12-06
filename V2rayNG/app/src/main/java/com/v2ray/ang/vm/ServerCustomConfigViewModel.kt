@@ -7,13 +7,13 @@ import com.v2ray.ang.handler.AngConfigManager
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * PattNG: what the custom configuration editor opens on: the profile's [remarks], its configuration in full, [content],
+ * ParhamNG: what the custom configuration editor opens on: the profile's [remarks], its configuration in full, [content],
  * and its [type]: a custom configuration, as a new profile is, or a custom outbound, one outbound alone.
  */
 data class CustomConfigOpening(val remarks: String, val content: String, val type: EConfigType = EConfigType.CUSTOM)
 
 /**
- * PattNG: the save and the delete of the custom configuration editor, see [ProfileEditorViewModel]. The screen edits a
+ * ParhamNG: the save and the delete of the custom configuration editor, see [ProfileEditorViewModel]. The screen edits a
  * custom profile it was opened on, a custom configuration or a custom outbound, and leaves it in the subscription it is
  * in.
  */
@@ -54,7 +54,7 @@ class ServerCustomConfigViewModel(
     }
 }
 
-/** PattNG: the refusal of a custom configuration whose reading ended with [failure]: with what it says, when it says something. */
+/** ParhamNG: the refusal of a custom configuration whose reading ended with [failure]: with what it says, when it says something. */
 internal fun malformedConfig(failure: Throwable): EditorOutcome.Refused {
     val detail = failure.cause?.message?.takeIf { it.isNotBlank() }
         ?: failure.message?.takeIf { it.isNotBlank() }

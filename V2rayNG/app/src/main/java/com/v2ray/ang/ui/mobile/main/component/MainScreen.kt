@@ -40,6 +40,7 @@ import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.extension.toastError
 import com.v2ray.ang.vm.MainViewModel
 import com.v2ray.ang.ui.mobile.compose.LocalDarkTheme
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.v2ray.ang.ui.mobile.compose.NeoBackdrop
 import com.v2ray.ang.ui.mobile.compose.QRCodeDialog
 import com.v2ray.ang.ui.mobile.compose.SubscriptionUpdateDialog
@@ -63,7 +64,7 @@ fun MainScreen(
     val confirmRemove = uiState.confirmRemove
     val shareQRCodeBitmap = uiState.shareQRCodeBitmap
 
-    // PattNG: a move of a profile the storage refused is told once, each refusal by its number, so that one set again
+    // ParhamNG: a move of a profile the storage refused is told once, each refusal by its number, so that one set again
     // right after the last was told is told too; the groups are shown anew, as stored.
     val context = LocalContext.current
     val failureText = stringResource(R.string.toast_failure)
@@ -170,7 +171,9 @@ fun MainScreen(
         )
     }
 
-    NeoBackdrop {
+    // ParhamNG: ONE recorded backdrop for the whole screen; every glass control samples it.
+    val glassBackdrop = rememberLayerBackdrop { drawContent() }
+    NeoBackdrop(backdrop = glassBackdrop) {
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
@@ -285,6 +288,7 @@ fun MainScreen(
                 }
             }
                 MainBottomBar(
+                    backdrop = glassBackdrop,
                     displayText = displayText,
                     isRunning = isRunning,
                     isDarkTheme = isDarkTheme,

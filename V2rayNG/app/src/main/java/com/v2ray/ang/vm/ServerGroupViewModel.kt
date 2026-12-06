@@ -9,11 +9,11 @@ import com.v2ray.ang.enums.EConfigType
 import kotlinx.coroutines.flow.StateFlow
 import com.v2ray.ang.ui.mobile.server.distinctLabels
 
-/** PattNG: a subscription the policy group editor offers to draw members from: its [id], blank for all, and its [label]. */
+/** ParhamNG: a subscription the policy group editor offers to draw members from: its [id], blank for all, and its [label]. */
 data class PolicyGroupSubscription(val id: String, val label: String)
 
 /**
- * PattNG: the subscriptions the policy group editor offers, [all] first, then [subscriptions], their keys beside their
+ * ParhamNG: the subscriptions the policy group editor offers, [all] first, then [subscriptions], their keys beside their
  * names, under labels made unique, see [distinctLabels]: the list hands back the label picked, and two subscriptions
  * of the same name, or one named as [all] is, are two picks still.
  */
@@ -26,11 +26,11 @@ internal fun policyGroupSubscriptions(
     return listOf(PolicyGroupSubscription("", all)) + subscriptions.mapIndexed { index, (id, _) -> PolicyGroupSubscription(id, labels[index]) }
 }
 
-/** PattNG: the subscription of these, as [policyGroupSubscriptions] offers them, whose key is [id]; all when none is, as for a subscription gone. */
+/** ParhamNG: the subscription of these, as [policyGroupSubscriptions] offers them, whose key is [id]; all when none is, as for a subscription gone. */
 internal fun List<PolicyGroupSubscription>.pick(id: String?): PolicyGroupSubscription = firstOrNull { it.id == id } ?: first()
 
 /**
- * PattNG: what the policy group editor saves: its fields as the screen has them, the [type] and the [subscriptionId] as
+ * ParhamNG: what the policy group editor saves: its fields as the screen has them, the [type] and the [subscriptionId] as
  * picked, and the labels the screen shows for them, which make the group's description.
  */
 data class PolicyGroupEdit(
@@ -45,7 +45,7 @@ data class PolicyGroupEdit(
 )
 
 /**
- * PattNG: what the policy group editor opens on: the group's fields as stored, as a new group has them otherwise, the
+ * ParhamNG: what the policy group editor opens on: the group's fields as stored, as a new group has them otherwise, the
  * key of the subscription it draws from, [pickedSubscription], to pick among [subscriptions], their keys beside their
  * names, and the [fallbackSuggestions] it offers.
  */
@@ -60,7 +60,7 @@ data class PolicyGroupOpening(
     val fallbackSuggestions: List<String>,
 )
 
-/** PattNG: the save and the delete of the policy group editor, see [ProfileEditorViewModel]. */
+/** ParhamNG: the save and the delete of the policy group editor, see [ProfileEditorViewModel]. */
 class ServerGroupViewModel(
     application: Application,
     source: ProfileEditorSource,

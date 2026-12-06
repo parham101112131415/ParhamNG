@@ -30,7 +30,8 @@ object NotificationManager {
     private const val NOTIFICATION_PENDING_INTENT_STOP_V2RAY = 1
     private const val NOTIFICATION_PENDING_INTENT_RESTART_V2RAY = 2
     private const val NOTIFICATION_ICON_THRESHOLD = 3000
-    private const val QUERY_INTERVAL_MS = 3000L
+    private const val QUERY_INTERVAL_MS = 1000L
+    private const val MIN_SAMPLE_MS = 500L
 
     private var lastQueryTime = 0L
     private var mBuilder: NotificationCompat.Builder? = null
@@ -38,6 +39,11 @@ object NotificationManager {
     private var mNotificationManager: NotificationManager? = null
     private var statusLine: String? = null
     private var lastContentText: String? = null
+
+    // ParhamNG: what this session has used, totalled right here — the only reader of the core's
+    // counters is this loop, so the numbers cannot be stolen by a second reader.
+    private var sessionUp = 0L
+    private var sessionDown = 0L
 
     /**
      * Shows a line above the traffic text while the running profile cannot carry traffic yet;
@@ -85,6 +91,8 @@ object NotificationManager {
 
         // Reset last query time to avoid querying stats too soon after showing the notification
         lastQueryTime = System.currentTimeMillis()
+        sessionUp = 0L
+        sessionDown = 0L
         lastContentText = null
 
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -249,15 +257,10 @@ object NotificationManager {
      */
     private fun updateSpeedNotificationOnce(lastZeroSpeed: Boolean): Boolean {
         val queryTime = System.currentTimeMillis()
-        val sinceLastQueryIn = (queryTime - lastQueryTime)
-
-        // If the query interval is too short, skip this round to avoid excessive CPU usage
-        if (sinceLastQueryIn < QUERY_INTERVAL_MS) {
-            LogUtil.w(AppConfig.TAG, "Query interval too short: ${sinceLastQueryIn}ms, skipping")
-            lastQueryTime = queryTime
-            return lastZeroSpeed
-        }
-        val sinceLastQueryInSeconds = sinceLastQueryIn / 1000.0
+        val elapsedMs = (queryTime - lastQueryTime).coerceAtLeast(1L)
+        // Too soon to sample again: keep the previous window, do not touch the counters.
+        if (elapsedMs < MIN_SAMPLE_MS) return lastZeroSpeed
+        val seconds = elapsedMs / 1000.0
 
         var proxyUplink = 0L
         var proxyDownlink = 0L
@@ -266,7 +269,7 @@ object NotificationManager {
 
         CoreServiceManager.queryAllOutboundTrafficStats().forEach { stat ->
             when {
-                // PattNG: the Aether core's tunnel, the traffic of the outbound that dials it a second time.
+                // ParhamNG: the Aether core's tunnel, the traffic of the outbound that dials it a second time.
                 stat.tag == AppConfig.TAG_EXIT_NODE -> Unit
 
                 stat.tag == AppConfig.TAG_DIRECT -> {
@@ -289,19 +292,27 @@ object NotificationManager {
         val proxyTotal = proxyUplink + proxyDownlink
         val directTotal = directUplink + directDownlink
         val zeroSpeed = proxyTotal + directTotal == 0L
-        if (!zeroSpeed || !lastZeroSpeed) {
+
+        sessionUp += proxyUplink + directUplink
+        sessionDown += proxyDownlink + directDownlink
+
+        if (!zeroSpeed || !lastZeroSpeed || sessionUp + sessionDown > 0L) {
             val text = StringBuilder()
             appendSpeedString(
                 text, AppConfig.TAG_PROXY,
-                proxyUplink / sinceLastQueryInSeconds,
-                proxyDownlink / sinceLastQueryInSeconds
+                proxyUplink / seconds,
+                proxyDownlink / seconds
             )
 
             appendSpeedString(
                 text, AppConfig.TAG_DIRECT,
-                directUplink / sinceLastQueryInSeconds,
-                directDownlink / sinceLastQueryInSeconds
+                directUplink / seconds,
+                directDownlink / seconds
             )
+            // ParhamNG: the session's total, with one mark for both directions and ↑ / ↓ for each.
+            text.append("\n")
+            text.append("⇅  Σ ${(sessionUp + sessionDown).toTrafficString()}")
+            text.append("   ↑ ${sessionUp.toTrafficString()}   ↓ ${sessionDown.toTrafficString()}")
             updateNotification(text.toString(), proxyTotal, directTotal)
         }
         lastQueryTime = queryTime

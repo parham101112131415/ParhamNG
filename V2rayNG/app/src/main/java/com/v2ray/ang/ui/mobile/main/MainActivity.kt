@@ -53,11 +53,11 @@ import com.v2ray.ang.util.Utils
 
 open class MainActivity : HelperBaseComponentActivity() {
 
-    /** PattNG: whether this screen hands over to the TV screen, see [televisionDestination]. */
+    /** ParhamNG: whether this screen hands over to the TV screen, see [televisionDestination]. */
     private var forwardingToTv = false
 
     /**
-     * PattNG: the TV screen, when the phone's main screen opens on a TV, as from the notification, after an import or
+     * ParhamNG: the TV screen, when the phone's main screen opens on a TV, as from the notification, after an import or
      * from the scanner shortcut (upstream opens it from the TV launcher alone), with the intent's extras, so that an
      * import's refresh (EXTRA_REFRESH_AFTER_IMPORT) reaches it too; null on other devices, and for [TvMainActivity].
      */
@@ -167,7 +167,7 @@ open class MainActivity : HelperBaseComponentActivity() {
         }
     }
 
-    /** PattNG: puts a donation address on the clipboard just as the Donate dialog shows it. */
+    /** ParhamNG: puts a donation address on the clipboard just as the Donate dialog shows it. */
     private fun copyDonationAddress(address: String) {
         Utils.setClipboard(this, address)
         toastSuccess(R.string.toast_success)

@@ -26,7 +26,7 @@ internal fun withoutProxyChainMember(
 internal fun hasSecondAetherMember(memberTypes: List<EConfigType?>): Boolean =
     memberTypes.count { it == EConfigType.AETHER } > 1
 
-/** PattNG: why a proxy chain cannot be saved with its members, see [proxyChainProblem]. */
+/** ParhamNG: why a proxy chain cannot be saved with its members, see [proxyChainProblem]. */
 internal sealed interface ProxyChainProblem {
     /**
      * The member [name] cannot be a hop, for the [message] that tells why, whose argument is the name: no profile that
@@ -40,7 +40,7 @@ internal sealed interface ProxyChainProblem {
 }
 
 /**
- * PattNG: why a chain of [members], the names of its profiles in its order, cannot be saved, as the chain finds its
+ * ParhamNG: why a chain of [members], the names of its profiles in its order, cannot be saved, as the chain finds its
  * hops when it runs, see [CoreConfigContextBuilder.proxyChainHops]: the first of the names that finds no profile that
  * can be a hop, several, one without a server address, or only a group, a chain or a custom configuration, or a
  * second Aether member. Null when it can. [find] looks a name up among the profiles a filter takes, see [ByName];

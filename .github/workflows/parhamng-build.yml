@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - parhamng-theme
+      - parhamng-fresh
 
 permissions:
   contents: read

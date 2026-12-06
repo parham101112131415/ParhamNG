@@ -57,7 +57,7 @@ import com.v2ray.ang.vm.SubEditViewModel
 class SubEditActivity : BaseComponentActivity() {
     private val editSubId by lazy { intent.getStringExtra("subId").orEmpty() }
 
-    /** PattNG: the save and the delete, which outlive this activity when it is recreated, see [SubEditViewModel]. */
+    /** ParhamNG: the save and the delete, which outlive this activity when it is recreated, see [SubEditViewModel]. */
     private val viewModel: SubEditViewModel by viewModels {
         viewModelFactory {
             initializer { SubEditViewModel(application, SubEditRepository(), editSubId) }
@@ -72,7 +72,7 @@ class SubEditActivity : BaseComponentActivity() {
             onSaved = { finish() },
             onDeleted = { finish() }
         )
-        // PattNG: the subscription, the names of the profiles and whether a delete is confirmed first are read off the
+        // ParhamNG: the subscription, the names of the profiles and whether a delete is confirmed first are read off the
         // main thread; until they are, the screen waits.
         val subscription = opened
         if (subscription == null) {
@@ -91,7 +91,7 @@ class SubEditActivity : BaseComponentActivity() {
     }
 
     /**
-     * PattNG: the screen closes only once the save or the delete that runs has written, telling the screen it returns
+     * ParhamNG: the screen closes only once the save or the delete that runs has written, telling the screen it returns
      * to what it did, see [com.v2ray.ang.vm.EditorViewModel.leaveScreen].
      */
     override fun finish() {
@@ -100,7 +100,7 @@ class SubEditActivity : BaseComponentActivity() {
 
     /**
      * Saves the subscription with [applyEdits], the edits of the screen read at the tap, made on the subscription as
-     * stored when it is written: what a background update wrote meanwhile, as its update time, stays. PattNG: the
+     * stored when it is written: what a background update wrote meanwhile, as its update time, stays. ParhamNG: the
      * view model looks up the profiles it names and writes it, see [SubEditViewModel.save].
      */
     private fun saveServer(applyEdits: (SubscriptionItem) -> Unit) {

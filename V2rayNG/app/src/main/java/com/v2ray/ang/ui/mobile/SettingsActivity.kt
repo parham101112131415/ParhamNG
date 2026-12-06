@@ -453,7 +453,7 @@ fun SettingsScreen(
                     enabled = effectiveLocalProxy,
                     onCheckedChange = { socksEnableUdp = it }
                 )
-                // PattNG: the port every Aether core listens on, the three after it taken as well; it is there with or without the local proxy.
+                // ParhamNG: the port every Aether core listens on, the three after it taken as well; it is there with or without the local proxy.
                 SettingsEditItem(
                     title = stringResource(R.string.title_pref_aether_listen_port),
                     value = aetherListenPort,

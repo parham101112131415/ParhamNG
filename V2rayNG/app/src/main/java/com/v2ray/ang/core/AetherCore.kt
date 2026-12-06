@@ -45,7 +45,7 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
     /**
      * The first port two of the listeners the core holds at one time share, as a command written by hand may name;
      * null when each has a port of its own. The core would bind one of them and fail on the other. Ports are told
-     * apart by number, as everywhere else in the app. PattNG: Tor or Psiphon alone lets the core's own HTTP proxy go
+     * apart by number, as everywhere else in the app. ParhamNG: Tor or Psiphon alone lets the core's own HTTP proxy go
      * before that carrier's is bound, so those two may share a port, see [listenerGroups].
      */
     val sharedPort: Int?
@@ -55,7 +55,7 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
         }
 
     /**
-     * PattNG: the first option of a listener the core binds whose address the core does not take; null when it takes
+     * ParhamNG: the first option of a listener the core binds whose address the core does not take; null when it takes
      * each. The core reads each as an IP address and a port, and where it cannot read one it quietly listens on its
      * default, for its own, Tor's or Psiphon's listener, or not at all, for an HTTP proxy, while the app would go by the
      * address written (aether lib.rs, tor.rs and psiphon.rs). A blank address, or "off", turns an HTTP proxy off. A
@@ -68,7 +68,7 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
         }
 
     /**
-     * PattNG: the option of the listener the app dials, see [AetherCoreManager.listenerFlagOf], when the core takes its
+     * ParhamNG: the option of the listener the app dials, see [AetherCoreManager.listenerFlagOf], when the core takes its
      * address but the app does not reach it there; null when it does, or when the command names none and the app gives it
      * one. The app dials the core on 127.0.0.1 (the Xray outbound, the readiness probe, the port checks), which a listener
      * on 0.0.0.0 or :: answers as well, see [AetherCoreManager.reachesLoopback], but one on 127.0.0.2, ::1 or a network's
@@ -105,7 +105,7 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
      * way, and the same for Psiphon, all of them for the whole run. An option of a mode that does not run binds nothing
      * (aether lib.rs, tor.rs and psiphon.rs). Tor or Psiphon alone, see [AetherCoreManager.aloneOf]: the core binds its
      * own listener and its own HTTP proxy as it starts, then lets that HTTP proxy go and serves its own listener with
-     * Tor or Psiphon, which binds that carrier's HTTP proxy (lib.rs, Listeners::bind and into_socks). PattNG: a
+     * Tor or Psiphon, which binds that carrier's HTTP proxy (lib.rs, Listeners::bind and into_socks). ParhamNG: a
      * registration of keys serves no proxy of its own, and binds only the listeners of a carrier around the tunnel,
      * which carries its requests: that carrier's own and its HTTP proxy (lib.rs, register_identities; tor.rs and
      * psiphon.rs, start_reverse).
@@ -181,7 +181,7 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
             AetherCoreManager.PSIPHON_HTTP,
         )
 
-        /** PattNG: the HTTP proxies among [LISTENERS], which a blank address or "off" turns off. */
+        /** ParhamNG: the HTTP proxies among [LISTENERS], which a blank address or "off" turns off. */
         private val HTTP_LISTENERS = setOf(AetherCoreManager.HTTP_PROXY, AetherCoreManager.TOR_HTTP, AetherCoreManager.PSIPHON_HTTP)
 
         /**
@@ -229,7 +229,7 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
         }
 
         /**
-         * PattNG: whether what the app sends through the core of [profile] leaves it through WARP, rather than through
+         * ParhamNG: whether what the app sends through the core of [profile] leaves it through WARP, rather than through
          * Tor or Psiphon, see [AetherCoreManager.leavesThroughWarp]: as the command line the profile carries says, or
          * else, as for [of], as its settings say.
          */
@@ -243,7 +243,7 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
         }
 
         /**
-         * PattNG: whether the core of [profile] connects out over TCP, see [AetherCoreManager.connectsOverTcp]: as the
+         * ParhamNG: whether the core of [profile] connects out over TCP, see [AetherCoreManager.connectsOverTcp]: as the
          * command line the profile carries says, or else, as for [of], as its settings say.
          */
         fun connectsOverTcp(profile: ProfileItem): Boolean {
@@ -302,7 +302,7 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
 }
 
 /**
- * PattNG: the exit-node of an Aether core, the outbound that what the core dials out through leaves
+ * ParhamNG: the exit-node of an Aether core, the outbound that what the core dials out through leaves
  * Xray by. As a rule it is a plain freedom outbound with the finalMask, the dialMode and the
  * tcpUserTimeout of the core's Aether profile, as an ordinary profile sets them on its own outbound:
  * an Aether profile's outbound only reaches the core on the loopback address, where they would do
@@ -414,7 +414,7 @@ data class AetherExit(
         fun through(hops: List<ProfileItem>): AetherExit = AetherExit(hops = digest(JsonUtil.toJson(hops.map { it.duplicateIdentity() })))
 
         /**
-         * The digest [nodeContent] holds of [profile], the exit-node a [node] names; it holds secrets as well. PattNG:
+         * The digest [nodeContent] holds of [profile], the exit-node a [node] names; it holds secrets as well. ParhamNG:
          * like the digest of hops, see [through], it covers what the profile connects with, not its name, its
          * subscription or when it was added, which every update of its subscription renews, see
          * [ProfileItem.duplicateIdentity]: a node an update leaves as it was is the same node.
@@ -427,13 +427,13 @@ data class AetherExit(
 }
 
 /**
- * PattNG: a [name] the profiles that can be the exit-node of an Aether core have, see [AetherExit.node], and how many
+ * ParhamNG: a [name] the profiles that can be the exit-node of an Aether core have, see [AetherExit.node], and how many
  * [profiles] have it; with more than one, it names none of them.
  */
 data class AetherExitNode(val name: String, val profiles: Int)
 
 /**
- * PattNG: what the name of the profile an Aether core dials out through gives, see [AetherExit.node]: the outbound of
+ * ParhamNG: what the name of the profile an Aether core dials out through gives, see [AetherExit.node]: the outbound of
  * the one profile that has it, built as a proxy chain builds a hop, or the [Problem] that leaves the core without one.
  */
 sealed interface ExitNodeOutbound {

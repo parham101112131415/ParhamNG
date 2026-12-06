@@ -202,7 +202,7 @@ internal fun filterDropdownOptions(options: List<String>, query: String): List<S
 }
 
 /**
- * PattNG: whether a dropdown's menu has anything to list, its default entry or an option [visibleOptions] keeps. A tap
+ * ParhamNG: whether a dropdown's menu has anything to list, its default entry or an option [visibleOptions] keeps. A tap
  * opens no empty menu, as typing never does.
  */
 internal fun dropdownHasEntries(visibleOptions: List<String>, defaultOption: String?): Boolean =

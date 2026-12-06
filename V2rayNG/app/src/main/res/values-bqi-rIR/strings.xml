@@ -758,7 +758,7 @@
     <string name="aether_custom_exit_node_selected">یه balancer یا observatory ای پیکربندی outbound ـیایی نه که تگشون وا %1$s شرو ابۊ ابژنه، که exit-node هم مینشون هئ، outbound ـی که هسته Aether زه ری وو بیرون وصل ابۊ؛ او selector نه آلشت کنین</string>
     <string name="aether_custom_invalid_command">aetherCommand باید خط فرمان هسته Aether به شکل متن بۊ وو نشونی گوش‌دادنش پس زه --bind بیا: %1$s</string>
     <string name="title_aether_core">هسته Aether</string>
-    <string name="summary_aether_core">کلاینت WARP که CluvexStudio ساخته و وا مجوز AGPL-3.0 ور برنامه هده. سی دیدن کد منبع بزنین.</string>
+    <string name="summary_aether_core">کلاینت WARP که ParhamNG ساخته و وا مجوز AGPL-3.0 ور برنامه هده. سی دیدن کد منبع بزنین.</string>
     <string-array name="aether_scan_entries">
         <item>توربو</item>
         <item>متعادل</item>

@@ -81,7 +81,7 @@ class ServerCustomConfigActivity : BaseComponentActivity() {
 
     private val editGuid by lazy { intent.getStringExtra("guid").orEmpty() }
 
-    /** PattNG: the save and the delete, which outlive this activity when it is recreated, see [ServerCustomConfigViewModel]. */
+    /** ParhamNG: the save and the delete, which outlive this activity when it is recreated, see [ServerCustomConfigViewModel]. */
     private val viewModel: ServerCustomConfigViewModel by viewModels {
         viewModelFactory {
             initializer {
@@ -101,7 +101,7 @@ class ServerCustomConfigActivity : BaseComponentActivity() {
 
     @Composable
     override fun ScreenContent() {
-        // PattNG: read off the main thread, see ProfileEditorViewModel.isRunning; no delete is offered until it is known.
+        // ParhamNG: read off the main thread, see ProfileEditorViewModel.isRunning; no delete is offered until it is known.
         val running by viewModel.isRunning.collectAsStateWithLifecycle()
         val opened by viewModel.opened.collectAsStateWithLifecycle()
         EditorOutcomeEffect(
@@ -120,7 +120,7 @@ class ServerCustomConfigActivity : BaseComponentActivity() {
                 }
             }
         )
-        // PattNG: the profile and its configuration are read off the main thread; until they are, the screen waits.
+        // ParhamNG: the profile and its configuration are read off the main thread; until they are, the screen waits.
         val custom = opened
         if (custom == null) {
             EditorLoading(EConfigType.CUSTOM.toString()) { finish() }
@@ -138,7 +138,7 @@ class ServerCustomConfigActivity : BaseComponentActivity() {
     }
 
     /**
-     * PattNG: the screen closes only once the save or the delete that runs has written, telling the screen it returns
+     * ParhamNG: the screen closes only once the save or the delete that runs has written, telling the screen it returns
      * to what it did, see [com.v2ray.ang.vm.EditorViewModel.leaveScreen].
      */
     override fun finish() {

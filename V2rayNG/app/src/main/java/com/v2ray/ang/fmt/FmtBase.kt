@@ -115,7 +115,7 @@ open class FmtBase {
         config.sni?.nullIfBlank()?.let { dicQuery["sni"] = it }
         config.alpn?.nullIfBlank()?.let { dicQuery["alpn"] = it }
         config.cipherSuites?.nullIfBlank()?.let { dicQuery["cs"] = it }
-        // PattNG: curvePreferences (cp), as the profile holds them, and enableSessionResumption (esr) when on
+        // ParhamNG: curvePreferences (cp), as the profile holds them, and enableSessionResumption (esr) when on
         config.curvePreferences?.nullIfBlank()?.let { dicQuery["cp"] = it }
         if (config.enableSessionResumption == true) dicQuery["esr"] = "1"
         config.echConfigList?.nullIfBlank()?.let { dicQuery["ech"] = it }
@@ -130,7 +130,7 @@ open class FmtBase {
         config.flow?.nullIfBlank()?.let { dicQuery["flow"] = it }
         config.finalMask?.nullIfBlank()?.let { dicQuery["fm"] = it }
         config.dialMode?.nullIfBlank()?.let { dicQuery["dialMode"] = it }
-        // PattNG: tcpUserTimeout (tut), only where the outbound connects over TCP
+        // ParhamNG: tcpUserTimeout (tut), only where the outbound connects over TCP
         TcpUserTimeoutRule.valueOf(config)?.let { dicQuery["tut"] = it.toString() }
         config.kcpMtu?.let { dicQuery["mtu"] = it.toString() }
         config.kcpTti?.let { dicQuery["tti"] = it.toString() }

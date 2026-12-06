@@ -41,7 +41,7 @@ class ServerMasqueActivity : BaseServerActivity() {
             CommonBasicFields(uiState)
             MasqueProtocolFields(uiState)
             CommonDialModeField(uiState)
-            // PattNG: over HTTP/2 alone, which runs over TCP
+            // ParhamNG: over HTTP/2 alone, which runs over TCP
             CommonTcpUserTimeoutField(uiState)
             CommonTargetStrategyField(uiState)
             PreferenceGroupHeader(title = stringResource(R.string.server_lab_stream_security))
@@ -61,7 +61,7 @@ class ServerMasqueActivity : BaseServerActivity() {
                 showSecuritySelector = false,
                 showFingerprint = uiState.alpn == ALPN_H2,
                 showAllowInsecure = false,
-                // PattNG: the fork core uses ECH over HTTP/3 and HTTP/2 alike, and cipherSuites over HTTP/2 alone, see
+                // ParhamNG: the fork core uses ECH over HTTP/3 and HTTP/2 alike, and cipherSuites over HTTP/2 alone, see
                 // CoreOutboundBuilder.toOutboundMasque
                 showCipherSuites = uiState.alpn == ALPN_H2
             )

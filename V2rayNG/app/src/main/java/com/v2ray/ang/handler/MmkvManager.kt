@@ -92,7 +92,7 @@ object MmkvManager {
     }
 
     /**
-     * PattNG: runs [block] holding the lock of the test results, across the app's processes, so that a result written
+     * ParhamNG: runs [block] holding the lock of the test results, across the app's processes, so that a result written
      * or cleared and a removal of the profiles whose test failed, see [tryRemoveFailedServer] and
      * [tryRemoveFailedServers], which look at their results under it, come one after the other. Taken after the profile
      * index lock when both are held, never before it.
@@ -299,7 +299,7 @@ object MmkvManager {
     fun encodeServerConfig(guid: String, config: ProfileItem): String {
         val key = guid.ifBlank { Utils.getUuid() }
         withProfileIndexLock {
-            // PattNG: the payload as it was, put back when a write after it is refused.
+            // ParhamNG: the payload as it was, put back when a write after it is refused.
             val previousPayload = profileFullStorage.decodeString(key)
             requireStorageWrite(
                 profileFullStorage.encode(key, JsonUtil.toJson(config)),
@@ -326,7 +326,7 @@ object MmkvManager {
                         )
                     }
                 } catch (e: ProfileStorageException) {
-                    // PattNG: a new profile is stored whole or not at all, so that the next try adds it, and selects it,
+                    // ParhamNG: a new profile is stored whole or not at all, so that the next try adds it, and selects it,
                     // anew: out of its list again, and then its payload as it was. Should the list refuse that too, the
                     // payload stays, so that no list names a profile without one.
                     serverList.remove(key)
@@ -445,7 +445,7 @@ object MmkvManager {
     }
 
     /**
-     * PattNG: removes the profile [guid] names, as [removeServer] does, under the profile index lock, so that a list
+     * ParhamNG: removes the profile [guid] names, as [removeServer] does, under the profile index lock, so that a list
      * written meanwhile, as by a subscription update, is not written back without its change: out of its list first,
      * then its payloads, its raw configuration among them, which [removeServer] used to leave behind. False, with
      * nothing removed, when the storage refused the list without it, which is logged.
@@ -474,7 +474,7 @@ object MmkvManager {
     }
 
     /**
-     * PattNG: removes the profiles of [subscriptionId] whose test failed, among those listed when the profile index lock
+     * ParhamNG: removes the profiles of [subscriptionId] whose test failed, among those listed when the profile index lock
      * is held, so that a profile listed or removed meanwhile, as by an update or a delete of the subscription, is not
      * undone, as their results say under the lock of the test results as well, so that a test that passes one meanwhile,
      * or a clearing of its result, keeps it: out of the list first, checked, then the selection when it is one of them,
@@ -504,7 +504,7 @@ object MmkvManager {
     }
 
     /**
-     * PattNG: moves the profile [fromGuid] names to where the one [toGuid] names stands in the list of [subscriptionId],
+     * ParhamNG: moves the profile [fromGuid] names to where the one [toGuid] names stands in the list of [subscriptionId],
      * as it is stored then, under the profile index lock, so that a profile an update stored, or a removal took away,
      * meanwhile is not undone. With either not listed there is nothing to move, which is no refusal. Whether the
      * storage took it, a refusal logged.
@@ -521,7 +521,7 @@ object MmkvManager {
     }
 
     /**
-     * PattNG: orders the profiles of [subscriptionId] by [rank], the least first, those of an equal rank as they stood,
+     * ParhamNG: orders the profiles of [subscriptionId] by [rank], the least first, those of an equal rank as they stood,
      * the list as stored when the profile index lock is held, so that a profile listed or removed meanwhile, as by an
      * update or a delete of the subscription, is not undone. [rank] is read once for each profile, so that the sort
      * holds the lock no longer than it must, and a rank that changes meanwhile, as a test result written, cannot make
@@ -567,7 +567,7 @@ object MmkvManager {
         if (guid.isBlank()) {
             return
         }
-        // PattNG: under the lock of the test results, see withTestResultLock; a write the storage refused is logged.
+        // ParhamNG: under the lock of the test results, see withTestResultLock; a write the storage refused is logged.
         withTestResultLock {
             val aff = decodeServerAffiliationInfo(guid) ?: ServerAffiliationInfo()
             aff.testDelayMillis = testResult
@@ -583,7 +583,7 @@ object MmkvManager {
      * @param keys The list of server GUIDs.
      */
     fun clearAllTestDelayResults(keys: List<String>?) {
-        // PattNG: under the lock of the test results, see withTestResultLock; a write the storage refused is logged.
+        // ParhamNG: under the lock of the test results, see withTestResultLock; a write the storage refused is logged.
         withTestResultLock {
             keys?.forEach { key ->
                 decodeServerAffiliationInfo(key)?.let { aff ->
@@ -636,7 +636,7 @@ object MmkvManager {
     }
 
     /**
-     * PattNG: removes the profile [guid] names, see [tryRemoveServer], when its test failed, as its result says under
+     * ParhamNG: removes the profile [guid] names, see [tryRemoveServer], when its test failed, as its result says under
      * the profile index lock and the lock of the test results, so that a test that passes it meanwhile, or a clearing
      * of its result, keeps it. Whether it was removed: false when its test did not fail, or when the storage refused its
      * list, which is logged.
@@ -659,7 +659,7 @@ object MmkvManager {
     }
 
     /**
-     * PattNG: saves [config] as [encodeServerConfig] does, with [raw], the configuration in full a custom profile is,
+     * ParhamNG: saves [config] as [encodeServerConfig] does, with [raw], the configuration in full a custom profile is,
      * under the guid it gives: the raw configuration first, then the profile, which encodeServerConfig stores whole or
      * not at all. When the profile's write is refused, the raw configuration is put back as it was, or removed, and the
      * failure is thrown. Both go under the profile index lock, which encodeServerConfig takes again, MMKV counting the
@@ -755,7 +755,7 @@ object MmkvManager {
         if (decodeSubsList().isNotEmpty()) {
             return
         }
-        // PattNG: looked at again under the profile index lock, which a removal of a subscription holds until its payload
+        // ParhamNG: looked at again under the profile index lock, which a removal of a subscription holds until its payload
         // is gone too, see tryRemoveSubscription, so that the last subscription removed is not listed again.
         withProfileIndexLock {
             val subsList = decodeSubsList()
@@ -789,7 +789,7 @@ object MmkvManager {
     }
 
     /**
-     * PattNG: stores [subItem] as the subscription [guid] names, a new one under a new key when it is blank, under the
+     * ParhamNG: stores [subItem] as the subscription [guid] names, a new one under a new key when it is blank, under the
      * profile index lock: a subscription not listed yet is listed last, or first when [listFirst]; an empty list stands
      * for every subscription stored, as [initSubsList] reads it, and those stay listed. Tells whether the storage took
      * it: the key it is stored as, or null when the storage refused the subscription, or the list naming it, which is
@@ -819,7 +819,7 @@ object MmkvManager {
     }
 
     /**
-     * PattNG: removes the subscription [subid] names with its profiles, under the profile index lock, and tells whether
+     * ParhamNG: removes the subscription [subid] names with its profiles, under the profile index lock, and tells whether
      * the storage took it. First the lists, each write checked: the list of the subscriptions without it, then the list
      * of its profiles emptied; then the payloads, the raw configurations of its profiles among them, and its own. False,
      * with nothing removed, when the storage refused a list, which is logged: a refused list of profiles puts the list
@@ -853,7 +853,7 @@ object MmkvManager {
     }
 
     /**
-     * PattNG: changes the subscription [subId] names as it is stored then, with [change], which tells whether it changed
+     * ParhamNG: changes the subscription [subId] names as it is stored then, with [change], which tells whether it changed
      * anything. A payload that cannot be read is read as a new subscription, as [decodeSubscriptions] reads it for the
      * list to show, when [newIfUnreadable]; else it is left as it is. The list of the subscriptions is not written, so
      * that one removed meanwhile is not listed again. Null when it is gone; else whether the storage took the change,
@@ -878,7 +878,7 @@ object MmkvManager {
     }
 
     /**
-     * PattNG: turns the subscription [subId] names on or off, as it is stored then, under the profile index lock, see
+     * ParhamNG: turns the subscription [subId] names on or off, as it is stored then, under the profile index lock, see
      * [changeStoredSubscription], and tells whether the storage took it. One gone, as removed meanwhile, or already so,
      * is left as it is, which is no refusal.
      */
@@ -889,7 +889,7 @@ object MmkvManager {
     }
 
     /**
-     * PattNG: sets [time] as when the subscription [subId] names was updated, on it as stored then, under the profile
+     * ParhamNG: sets [time] as when the subscription [subId] names was updated, on it as stored then, under the profile
      * index lock, see [changeStoredSubscription]: one removed meanwhile is not listed again, and a payload that cannot
      * be read is left as it is. Whether it is still stored; a refused write is logged.
      */
@@ -901,7 +901,7 @@ object MmkvManager {
     }
 
     /**
-     * PattNG: ends an update of the subscription [subId] names, once its profiles are stored: [time] is set as when it
+     * ParhamNG: ends an update of the subscription [subId] names, once its profiles are stored: [time] is set as when it
      * was updated, and [usageInfo] as the usage its panel sent, replacing the last one, null when it sent none, on it as
      * stored then, under the profile index lock, see [changeStoredSubscription], which keeps what an edit wrote
      * meanwhile; a payload that cannot be read is left as it is. Removed meanwhile, it is not listed again, and the
@@ -931,7 +931,7 @@ object MmkvManager {
     }
 
     /**
-     * PattNG: moves the subscription [fromId] names to where the one [toId] names stands in the list of the subscriptions,
+     * ParhamNG: moves the subscription [fromId] names to where the one [toId] names stands in the list of the subscriptions,
      * as it is stored then, under the profile index lock, so that a subscription listed before the move, if after the
      * list was shown, is not written out of it, and tells whether the storage took it, a refusal logged. With either not
      * listed there is nothing to move, which is no refusal.

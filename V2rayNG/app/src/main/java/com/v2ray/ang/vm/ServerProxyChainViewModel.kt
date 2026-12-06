@@ -8,12 +8,12 @@ import com.v2ray.ang.ui.mobile.server.ProxyChainProblem
 import com.v2ray.ang.ui.mobile.server.proxyChainProblem
 
 /**
- * PattNG: what the proxy chain editor opens on: the chain's [remarks] and [members], two blank ones for a new chain, and
+ * ParhamNG: what the proxy chain editor opens on: the chain's [remarks] and [members], two blank ones for a new chain, and
  * the [profileNames] it offers for them.
  */
 data class ProxyChainOpening(val remarks: String, val members: List<String>, val profileNames: List<String>)
 
-/** PattNG: the save and the delete of the proxy chain editor, see [ProfileEditorViewModel]. */
+/** ParhamNG: the save and the delete of the proxy chain editor, see [ProfileEditorViewModel]. */
 class ServerProxyChainViewModel(
     application: Application,
     source: ProfileEditorSource,

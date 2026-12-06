@@ -64,7 +64,7 @@ class ServerProxyChainActivity : BaseComponentActivity() {
     private val editGuid by lazy { intent.getStringExtra("guid").orEmpty() }
     private val subscriptionId by lazy { intent.getStringExtra("subscriptionId") }
 
-    /** PattNG: the save, which outlives this activity when it is recreated, see [ServerProxyChainViewModel]. */
+    /** ParhamNG: the save, which outlives this activity when it is recreated, see [ServerProxyChainViewModel]. */
     private val viewModel: ServerProxyChainViewModel by viewModels {
         viewModelFactory {
             initializer {
@@ -75,7 +75,7 @@ class ServerProxyChainActivity : BaseComponentActivity() {
 
     @Composable
     override fun ScreenContent() {
-        // PattNG: read off the main thread, see ProfileEditorViewModel.isRunning; no delete is offered until it is known.
+        // ParhamNG: read off the main thread, see ProfileEditorViewModel.isRunning; no delete is offered until it is known.
         val running by viewModel.isRunning.collectAsStateWithLifecycle()
         val opened by viewModel.opened.collectAsStateWithLifecycle()
         EditorOutcomeEffect(
@@ -94,7 +94,7 @@ class ServerProxyChainActivity : BaseComponentActivity() {
                 }
             }
         )
-        // PattNG: the chain and the names of the profiles are read off the main thread; until they are, the screen waits.
+        // ParhamNG: the chain and the names of the profiles are read off the main thread; until they are, the screen waits.
         val chain = opened
         if (chain == null) {
             EditorLoading(EConfigType.PROXYCHAIN.toString()) { finish() }
@@ -113,7 +113,7 @@ class ServerProxyChainActivity : BaseComponentActivity() {
     }
 
     /**
-     * PattNG: the screen closes only once the save or the delete that runs has written, telling the screen it returns
+     * ParhamNG: the screen closes only once the save or the delete that runs has written, telling the screen it returns
      * to what it did, see [com.v2ray.ang.vm.EditorViewModel.leaveScreen].
      */
     override fun finish() {

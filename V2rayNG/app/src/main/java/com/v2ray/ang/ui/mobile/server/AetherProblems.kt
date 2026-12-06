@@ -5,11 +5,11 @@ import com.v2ray.ang.R
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.fmt.AetherFmt
 
-/** PattNG: a message of the Aether editor: the string resource [id], with [argument] in it when it names one. */
+/** ParhamNG: a message of the Aether editor: the string resource [id], with [argument] in it when it names one. */
 internal data class EditorMessage(@StringRes val id: Int, val argument: Any? = null)
 
 /**
- * PattNG: the message the Aether editor shows for [problem], which [AetherFmt.normalize] found in [config] with
+ * ParhamNG: the message the Aether editor shows for [problem], which [AetherFmt.normalize] found in [config] with
  * [takenPorts] held, on the Aether listen port [listenPort]. Those about the listeners of a command name the port, or the
  * option, they are about; the listen port where nothing else is to be named.
  */

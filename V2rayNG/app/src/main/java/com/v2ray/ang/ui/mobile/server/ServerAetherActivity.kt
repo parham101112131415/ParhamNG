@@ -542,7 +542,7 @@ class ServerAetherActivity : BaseServerActivity() {
                         placeholder = stringResource(R.string.aether_hint_exit_loc)
                     )
                 }
-                // PattNG: the tcpUserTimeout of the freedom exit-node, as its dialMode, only where the core connects out
+                // ParhamNG: the tcpUserTimeout of the freedom exit-node, as its dialMode, only where the core connects out
                 // over TCP, as its settings or the command written in their place say.
                 if (uiState.aetherConnectsOverTcp) {
                     FormTextField(
@@ -641,7 +641,7 @@ class ServerAetherActivity : BaseServerActivity() {
     private fun requestSave(state: ServerUiState, listenPort: Int) {
         if (isFinishing) return
         if (!validateBasicConfig(state)) return
-        // PattNG: the checks normalize the profile in place, so they get a copy: the outcome carries the profile as the
+        // ParhamNG: the checks normalize the profile in place, so they get a copy: the outcome carries the profile as the
         // screen holds it, for the screen to tell whether it holds that one still, see saveChecked.
         val held = state.toProfileItem(initialConfig, listenPort)
         val config = held.copy()
@@ -651,7 +651,7 @@ class ServerAetherActivity : BaseServerActivity() {
     }
 
     /**
-     * Saves the profile after the check of its keys, unless a save has closed the editor already. PattNG: the check was
+     * Saves the profile after the check of its keys, unless a save has closed the editor already. ParhamNG: the check was
      * made on [checked], the profile the screen held at the tap; one edited while the check ran is checked in its turn,
      * rather than saved without its own check.
      */
@@ -669,7 +669,7 @@ class ServerAetherActivity : BaseServerActivity() {
         aetherViewModel.scan(current, anyway = holdsChecked(current, checked, listenPort))
     }
 
-    /** PattNG: the Aether listen port the view model holds, read off the main thread, see [BaseServerActivity.saveServer]. */
+    /** ParhamNG: the Aether listen port the view model holds, read off the main thread, see [BaseServerActivity.saveServer]. */
     override val aetherListenPort: Int
         get() = aetherViewModel.listenPort.value
 
@@ -696,11 +696,11 @@ class ServerAetherActivity : BaseServerActivity() {
     // The profile chosen as the exit-node is looked up when the keys are checked, see ServerAetherViewModel.checkKeysBeforeSave.
     override fun validateProtocolConfig(config: ProfileItem): Boolean {
         // The core cannot listen where the local proxy of the app does, nor where the inbound it dials out
-        // through does; Xray would get the port first. PattNG: the ports are the view model's, read off the main thread.
+        // through does; Xray would get the port first. ParhamNG: the ports are the view model's, read off the main thread.
         val takenPorts = aetherViewModel.takenPorts.value
         val listenPort = aetherViewModel.listenPort.value
         val problem = AetherFmt.normalize(config, takenPorts, listenPort) ?: return true
-        // PattNG: those about the listeners of a command name the port or the option, see messageOfAetherProblem.
+        // ParhamNG: those about the listeners of a command name the port or the option, see messageOfAetherProblem.
         val message = messageOfAetherProblem(problem, config, takenPorts, listenPort)
         toast(message.argument?.let { getString(message.id, it) } ?: getString(message.id))
         return false

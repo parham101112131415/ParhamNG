@@ -90,7 +90,7 @@ internal fun TvMainScreen(
     val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
     val isLoading by mainViewModel.isLoading.collectAsStateWithLifecycle()
 
-    // PattNG: a move of a profile the storage refused is told once, as on the phone, see MainScreen; the groups are shown
+    // ParhamNG: a move of a profile the storage refused is told once, as on the phone, see MainScreen; the groups are shown
     // anew, as stored.
     val context = LocalContext.current
     val failureText = stringResource(R.string.toast_failure)

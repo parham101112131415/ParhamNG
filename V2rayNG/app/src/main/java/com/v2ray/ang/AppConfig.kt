@@ -65,10 +65,10 @@ object AppConfig {
     const val PREF_SOCKS_PASSWORD = "pref_socks_password"
     const val PREF_SOCKS_ENABLE_UDP = "pref_socks_enable_udp"
 
-    /** PattNG: the loopback port every Aether core listens on, whatever its profile; see SettingsManager.getAetherListenPort. */
+    /** ParhamNG: the loopback port every Aether core listens on, whatever its profile; see SettingsManager.getAetherListenPort. */
     const val PREF_AETHER_LISTEN_PORT = "pref_aether_listen_port"
 
-    /** PattNG: the settings of the page that gets new WARP keys, which no profile shares; see AetherKeysSettings. */
+    /** ParhamNG: the settings of the page that gets new WARP keys, which no profile shares; see AetherKeysSettings. */
     const val PREF_AETHER_KEYS_KIND = "pref_aether_keys_kind"
     const val PREF_AETHER_KEYS_ENROLL_ADDRESS = "pref_aether_keys_enroll_address"
     const val PREF_AETHER_KEYS_API_SNI = "pref_aether_keys_api_sni"
@@ -145,7 +145,7 @@ object AppConfig {
     const val TAG_BALANCER = "balancer-main"
     const val TAG_BALANCER_PRE = "balancer"
 
-    /** PattNG: the inbound the Aether core dials out through, and the outbound its traffic leaves Xray by. */
+    /** ParhamNG: the inbound the Aether core dials out through, and the outbound its traffic leaves Xray by. */
     const val TAG_SECONDARY_SOCKS = "secondary-socks"
     const val TAG_EXIT_NODE = "exit-node"
 
@@ -161,13 +161,13 @@ object AppConfig {
     const val APP_URL = "$GITHUB_URL/parham101112131415/ParhamNG"
     const val APP_API_URL = "https://api.github.com/repos/parham101112131415/ParhamNG/releases"
     const val APP_ISSUES_URL = "$APP_URL/issues"
-    const val AETHER_URL = "$GITHUB_URL/CluvexStudio/aether"
+    const val AETHER_URL = "$GITHUB_URL/ParhamNG/aether"
     const val APP_WIKI_MODE = "$APP_URL/wiki/Mode"
     const val APP_PRIVACY_POLICY = "$GITHUB_RAW_URL/2dust/v2rayNG/master/CR.md"
     const val APP_PROMOTION_URL = "aHR0cHM6Ly85LjIzNDQ1Ni54eXovYWJjLmh0bWw="
     const val TG_CHANNEL_URL = "https://t.me/par1234mehr"
 
-    /** PattNG: the wallets the Donate dialog lists, network and address; an address is copied exactly as written here. */
+    /** ParhamNG: the wallets the Donate dialog lists, network and address; an address is copied exactly as written here. */
     val DONATION_WALLETS = listOf(
         "USDT (BEP20)" to "0x76a768B53Ca77B43086946315f0BDF21156bF424",
         "USDT (TRC20)" to "TU5gKvKqcXPn8itp1DouBCwcqGHMemBm8o",
@@ -175,8 +175,8 @@ object AppConfig {
         "BTC (BTC)" to "bc1q8cptsn497hlfay6ypaaladldlrjalvx2ah233g"
     )
 
-    /** PattNG: the author's ID the Donate dialog shows below the wallets, a link to the author's Telegram. */
-    const val AUTHOR_ID = "@patterniha"
+    /** ParhamNG: the author's ID the Donate dialog shows below the wallets, a link to the author's Telegram. */
+    const val AUTHOR_ID = "@parhamng"
     const val AUTHOR_TELEGRAM_URL = "https://t.me/par1234mehr"
 
     const val DELAY_TEST_URL = "https://www.gstatic.com/generate_204"
@@ -217,12 +217,12 @@ object AppConfig {
     const val PORT_SOCKS = "10808"
     const val PORT_AETHER_SOCKS = "10819"
 
-    /** PattNG: where the Aether core asks for the ECH key, and the domain whose key it takes, unless a profile names others. */
+    /** ParhamNG: where the Aether core asks for the ECH key, and the domain whose key it takes, unless a profile names others. */
     const val AETHER_ECH_DNS = "udp://1.1.1.1"
     const val AETHER_ECH_DOMAIN = "cloudflare-ech.com"
 
     /**
-     * PattNG: the server name the MASQUE handshakes of the Aether core put in their ClientHello, unless a profile names
+     * ParhamNG: the server name the MASQUE handshakes of the Aether core put in their ClientHello, unless a profile names
      * another; the core's own default as well. The HTTP host of the CONNECT request stays the core's.
      */
     const val AETHER_MASQUE_SNI = "www.cloudflare.com"

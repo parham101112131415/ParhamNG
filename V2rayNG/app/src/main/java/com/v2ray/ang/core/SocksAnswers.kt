@@ -10,7 +10,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * PattNG: whether the SOCKS5 server on a loopback port answers its greeting, asked over at most one connection per port
+ * ParhamNG: whether the SOCKS5 server on a loopback port answers its greeting, asked over at most one connection per port
  * at a time.
  *
  * An Aether core of 2.3.4 or later binds its listener as it starts and serves it only once its tunnel is up. Until then
@@ -98,7 +98,7 @@ internal class SocksAnswers(
     }
 
     /**
-     * A connection to [port] with the greeting sent, null when none could be made. PattNG: a connection to itself is
+     * A connection to [port] with the greeting sent, null when none could be made. ParhamNG: a connection to itself is
      * none: where nothing listens on a port of the range the system picks its own ports from, a connect can be given
      * that very port to dial from, and the greeting it sends would come back as its answer.
      */
@@ -119,7 +119,7 @@ internal class SocksAnswers(
     }
 
     /**
-     * Waits at most [waitMs] for the answer on [socket], which stays open only while no answer has begun. PattNG: the
+     * Waits at most [waitMs] for the answer on [socket], which stays open only while no answer has begun. ParhamNG: the
      * whole answer counts, the version and a method the greeting allows, as with PattN: another client's greeting, read on
      * a connection two probes made to each other, begins with the version as well. Once the version came, the byte after
      * it decides, within a wait of its own, and the connection is done with either way: a connection is kept for an

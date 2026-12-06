@@ -53,7 +53,7 @@ object SettingsManager {
      * @param context The application context.
      */
     private fun initRoutingRulesets(context: Context) {
-        // PattNG: one change of the stored rules at a time, see changeRoutingRulesets.
+        // ParhamNG: one change of the stored rules at a time, see changeRoutingRulesets.
         changeRoutingRulesets {
             val exist = MmkvManager.decodeRoutingRulesets()
             if (exist.isNullOrEmpty()) {
@@ -114,7 +114,7 @@ object SettingsManager {
     /**
      * Common method to reset routing rulesets.
      * @param rulesetList The list of rulesets.
-     * @return PattNG: whether the storage took them; a refusal is logged.
+     * @return ParhamNG: whether the storage took them; a refusal is logged.
      */
     private fun resetRoutingRulesetsCommon(rulesetList: MutableList<RulesetItem>): Boolean {
         val stored = changeRoutingRulesets {
@@ -124,18 +124,18 @@ object SettingsManager {
         return stored
     }
 
-    /** PattNG: what every read, change and write of the stored routing rulesets holds, see [changeRoutingRulesets]. */
+    /** ParhamNG: what every read, change and write of the stored routing rulesets holds, see [changeRoutingRulesets]. */
     private val routingRulesetsLock = Any()
 
     /**
-     * PattNG: runs [change], a read of the stored routing rulesets, its change and its write, while no other runs, so
+     * ParhamNG: runs [change], a read of the stored routing rulesets, its change and its write, while no other runs, so
      * that none writes back a list another changed meanwhile: an import, the routing list, the editor of a rule.
      */
     internal fun <T> changeRoutingRulesets(change: () -> T): T = synchronized(routingRulesetsLock) { change() }
 
     /**
      * The rulesets an import of [imported] leaves: the locked ones of [stored] first, kept as they are, then [imported].
-     * PattNG: but for the copy of a locked one, which an export of it brings back with its id: the routing list tells its
+     * ParhamNG: but for the copy of a locked one, which an export of it brings back with its id: the routing list tells its
      * rules apart by their ids, and two with one id would make it fail to show. Each gets an id of its own besides, see
      * [rulesetsWithOwnIds], a locked one without an id as well.
      */
@@ -151,7 +151,7 @@ object SettingsManager {
     }
 
     /**
-     * PattNG: [rulesets] with an id of their own each, which the routing list tells them apart by: one that repeats whole
+     * ParhamNG: [rulesets] with an id of their own each, which the routing list tells them apart by: one that repeats whole
      * a ruleset before it, the id it came with included, goes, as the copies of a locked one an import stored before it
      * was left out; one with the id of a ruleset before it and other content gets a new id from [newId], as does one
      * without an id. Null when each has its own already.
@@ -184,7 +184,7 @@ object SettingsManager {
         return result.takeIf { changed }
     }
 
-    /** PattNG: a new id for a routing ruleset, as the routing editor gives one. */
+    /** ParhamNG: a new id for a routing ruleset, as the routing editor gives one. */
     private fun newRulesetId(): String = UUID.randomUUID().toString()
 
     /**
@@ -282,7 +282,7 @@ object SettingsManager {
     }
 
     /**
-     * PattNG: what [remarks] finds among the profiles [takes] accepts, each with its guid, see [ByName]. Unlike
+     * ParhamNG: what [remarks] finds among the profiles [takes] accepts, each with its guid, see [ByName]. Unlike
      * [getProfileEntryViaRemarks], which takes the first profile of any kind, it tells a name no profile has from one
      * several have, as the hops of a proxy chain and the exit-node of an Aether core are named.
      */
@@ -292,7 +292,7 @@ object SettingsManager {
             decodeAllServerList().asSequence().mapNotNull { guid -> decodeServerConfig(guid)?.let { ProfileEntry(guid, it) } }.filter { takes(it.profile) }
         ) { it.profile.remarks }
 
-    /** PattNG: what [remarks] finds among the profiles [takes] accepts, see [findProfileEntryViaRemarks]. */
+    /** ParhamNG: what [remarks] finds among the profiles [takes] accepts, see [findProfileEntryViaRemarks]. */
     fun findServerViaRemarks(remarks: String?, takes: (ProfileItem) -> Boolean): ByName<ProfileItem> =
         findProfileEntryViaRemarks(remarks, takes).map { it.profile }
 
@@ -311,7 +311,7 @@ object SettingsManager {
     }
 
     /**
-     * PattNG: removes the subscription [subid] names with its profiles, its updates stopped first, and, when none is
+     * ParhamNG: removes the subscription [subid] names with its profiles, its updates stopped first, and, when none is
      * left, creates the default subscription, which keeps the profiles of no subscription. Tells whether the storage took
      * it, see [MmkvManager.tryRemoveSubscription]: refused, the subscription stays as it was, its updates scheduled again.
      * A default subscription the storage refused is logged.
@@ -377,7 +377,7 @@ object SettingsManager {
     }
 
     /**
-     * PattNG: the loopback port every Aether core listens on, whatever its profile, as every profile
+     * ParhamNG: the loopback port every Aether core listens on, whatever its profile, as every profile
      * shares the local proxy port; the app runs one core at a time. The three ports after it go to
      * Tor and Psiphon and to the inbound the core dials out through. A value that is no such port
      * gives way to the default, see AetherCoreManager.listenPortOf.
@@ -513,7 +513,7 @@ object SettingsManager {
     }
 
     /**
-     * PattNG: the VPN MTU [stored] holds, spaces and line breaks around it aside, as the settings dialog takes several
+     * ParhamNG: the VPN MTU [stored] holds, spaces and line breaks around it aside, as the settings dialog takes several
      * lines and Enter after the number stores a line break with it; or AppConfig.VPN_MTU when it is not a whole
      * number above 0, see [getVpnMtu]: VpnService.Builder.setMtu refuses 0 and less with an exception, and the VPN
      * would not start.
@@ -527,7 +527,7 @@ object SettingsManager {
      * @return True if HEV TUN is used, false otherwise.
      */
     fun isUsingHevTun(): Boolean {
-        // PattNG: Xray-core's own TUN is the default
+        // ParhamNG: Xray-core's own TUN is the default
         return MmkvManager.decodeSettingsBool(AppConfig.PREF_USE_HEV_TUNNEL, false)
     }
 
@@ -676,7 +676,7 @@ object SettingsManager {
 
         for (guid in serverList) {
             val profile = decodeServerConfig(guid) ?: continue
-            // PattNG: read as PattNG wrote the names there, a comma inside a name escaped, see ProfileItem.moveLegacyProxyChain
+            // ParhamNG: read as ParhamNG wrote the names there, a comma inside a name escaped, see ProfileItem.moveLegacyProxyChain
             if (profile.moveLegacyProxyChain()) {
                 MmkvManager.encodeServerConfig(guid, profile)
             }
@@ -686,7 +686,7 @@ object SettingsManager {
     }
 
     /**
-     * PattNG: moves the geo files source of Chocolate4U/Iran-v2ray-rules, which the Asset files screen saves once it
+     * ParhamNG: moves the geo files source of Chocolate4U/Iran-v2ray-rules, which the Asset files screen saves once it
      * is picked there, to FDeghy's fork of it, which took its place in AppConfig.GEO_FILES_SOURCES. Left as it was,
      * the screen would show the first source of the list as picked while the geo files still came from Chocolate4U's.
      * Any other source stays. Without a flag, so that a backup restored later moves as well.
@@ -696,7 +696,7 @@ object SettingsManager {
         MmkvManager.encodeSettings(AppConfig.PREF_GEO_FILES_SOURCES, moved)
     }
 
-    /** PattNG: the source a saved geo files source [stored] moves to, see [migrateGeoFilesSource]; null if it stays. */
+    /** ParhamNG: the source a saved geo files source [stored] moves to, see [migrateGeoFilesSource]; null if it stays. */
     internal fun movedGeoFilesSource(stored: String?): String? =
         if (stored == "Chocolate4U/Iran-v2ray-rules") "FDeghy/Iran-v2ray-rules" else null
 
@@ -760,7 +760,7 @@ object SettingsManager {
             val defaultSub = SubscriptionItem(
                 remarks = "Default",
             )
-            // PattNG: stored and listed first in one hold of the profile index lock, checked; a refusal is logged there.
+            // ParhamNG: stored and listed first in one hold of the profile index lock, checked; a refusal is logged there.
             MmkvManager.tryEncodeSubscription(DEFAULT_SUBSCRIPTION_ID, defaultSub, listFirst = true)
         }
     }

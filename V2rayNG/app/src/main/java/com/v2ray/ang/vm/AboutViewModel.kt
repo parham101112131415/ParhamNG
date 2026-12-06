@@ -24,7 +24,7 @@ class AboutViewModel(application: Application) : BaseViewModel(application) {
         Utils.openUri(context, AppConfig.APP_ISSUES_URL)
     }
 
-    /** PattNG: the Aether core's source, with its AGPL-3.0 notice, see AboutActivity. */
+    /** ParhamNG: the Aether core's source, with its AGPL-3.0 notice, see AboutActivity. */
     fun openAetherCoreUrl(context: Context) {
         Utils.openUri(context, AppConfig.AETHER_URL)
     }

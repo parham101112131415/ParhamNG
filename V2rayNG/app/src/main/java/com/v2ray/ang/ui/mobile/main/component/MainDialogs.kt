@@ -93,7 +93,7 @@ fun MainDialogs(
 }
 
 /**
- * PattNG: PattNG's donation wallets, each address selectable and copied whole by its button, and below them the author's
+ * ParhamNG: ParhamNG's donation wallets, each address selectable and copied whole by its button, and below them the author's
  * ID, a link to the author's Telegram; OK closes it.
  */
 @Composable

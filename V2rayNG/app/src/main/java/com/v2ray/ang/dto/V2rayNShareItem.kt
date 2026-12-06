@@ -27,11 +27,11 @@ data class V2rayNShareItem(
     val Alpn: String?,
     val Fingerprint: String?,
     val CipherSuites: String?,
-    // PattNG: PattN's curvePreferences and enableSessionResumption, after cipherSuites
+    // ParhamNG: PattN's curvePreferences and enableSessionResumption, after cipherSuites
     val CurvePreferences: String?,
     val EnableSessionResumption: Boolean?,
     val DialMode: String?,
-    // PattNG: PattN's tcpUserTimeout, after dialMode
+    // ParhamNG: PattN's tcpUserTimeout, after dialMode
     val TcpUserTimeout: Int?,
     val PublicKey: String?,
     val ShortId: String?,

@@ -14,7 +14,7 @@ import com.v2ray.ang.util.Utils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** PattNG: how an editor finds the profiles it names: by their names, as they are found when they are used, see [ByName]. */
+/** ParhamNG: how an editor finds the profiles it names: by their names, as they are found when they are used, see [ByName]. */
 interface ProfileNameSource {
     /**
      * What [check] gives, run off the main thread with a `find` that tells what a name finds among the profiles [takes]
@@ -23,19 +23,19 @@ interface ProfileNameSource {
     suspend fun <T> withProfileNames(takes: (ProfileItem) -> Boolean, check: (find: (String) -> ByName<ProfileItem>) -> T): T
 }
 
-/** PattNG: [ProfileNameSource.withProfileNames] over the profiles stored on this device. */
+/** ParhamNG: [ProfileNameSource.withProfileNames] over the profiles stored on this device. */
 internal suspend fun <T> withStoredProfileNames(takes: (ProfileItem) -> Boolean, check: (find: (String) -> ByName<ProfileItem>) -> T): T =
     withContext(Dispatchers.IO) { check { SettingsManager.findServerViaRemarks(it, takes) } }
 
 /**
- * PattNG: the names of the profiles stored on this device but those of [excluded] types, as
+ * ParhamNG: the names of the profiles stored on this device but those of [excluded] types, as
  * [SettingsManager.getProfileRemarks] gives them, read off the main thread, for an editor to offer.
  */
 internal suspend fun storedProfileNames(excluded: Set<EConfigType>): List<String> =
     withContext(Dispatchers.IO) { SettingsManager.getProfileRemarks(excluded) }
 
 /**
- * PattNG: where the profile editors read what they open on, find the profiles they name, read a custom configuration,
+ * ParhamNG: where the profile editors read what they open on, find the profiles they name, read a custom configuration,
  * and store, or delete, their own.
  */
 interface ProfileEditorSource : ProfileNameSource {
@@ -87,7 +87,7 @@ interface ProfileEditorSource : ProfileNameSource {
 }
 
 /**
- * PattNG: [ProfileEditorSource] over [MmkvManager], which owns the profiles: it moves their reads and writes, and the
+ * ParhamNG: [ProfileEditorSource] over [MmkvManager], which owns the profiles: it moves their reads and writes, and the
  * reading of a custom configuration, off the main thread, logs what fails there, and lets the editors' view models be
  * tested without it.
  */

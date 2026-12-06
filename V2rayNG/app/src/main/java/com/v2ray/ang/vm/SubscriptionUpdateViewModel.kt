@@ -25,7 +25,7 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * PattNG: the update of the subscriptions the update dialog of the main screen and of the subscription list starts, see
+ * ParhamNG: the update of the subscriptions the update dialog of the main screen and of the subscription list starts, see
  * SubscriptionUpdateDialog: its options are read and stored off the main thread, through [source], and an update goes
  * by them as stored.
  */
@@ -34,35 +34,35 @@ class SubscriptionUpdateViewModel(
     private val source: SubscriptionListSource,
 ) : BaseViewModel(application) {
 
-    /** PattNG: on the stored subscriptions and options, as viewModel() and the screens make one. */
+    /** ParhamNG: on the stored subscriptions and options, as viewModel() and the screens make one. */
     constructor(application: Application) : this(application, SubEditRepository())
 
-    /** PattNG: the options of an update of the subscriptions, read off the main thread, see [loadUpdateOptions]; null until then. */
+    /** ParhamNG: the options of an update of the subscriptions, read off the main thread, see [loadUpdateOptions]; null until then. */
     private val _updateOptions = MutableStateFlow<SubscriptionUpdateOptions?>(null)
     val updateOptions: StateFlow<SubscriptionUpdateOptions?> = _updateOptions.asStateFlow()
 
-    /** PattNG: the reads and writes of the update options, off the main thread, one at a time, in the order asked for. */
+    /** ParhamNG: the reads and writes of the update options, off the main thread, one at a time, in the order asked for. */
     private val optionsStorage = Mutex()
 
-    /** PattNG: how many option changes the dialog has asked for, so that a reading one of them overtook is not shown. */
+    /** ParhamNG: how many option changes the dialog has asked for, so that a reading one of them overtook is not shown. */
     private var optionChanges = 0
 
     /**
-     * PattNG: an option change the storage refused, still to be told once, by a number of its own, so that a refusal set
+     * ParhamNG: an option change the storage refused, still to be told once, by a number of its own, so that a refusal set
      * again right after the last one was told is told too; null when none, see [onRefusalShown]. The dialog shows the
      * options as stored by then.
      */
     private val _refused = MutableStateFlow<Int?>(null)
     val refused: StateFlow<Int?> = _refused.asStateFlow()
 
-    /** PattNG: the number the last refusal got, see [refused]. */
+    /** ParhamNG: the number the last refusal got, see [refused]. */
     private val refusals = AtomicInteger()
 
-    /** PattNG: the updates run here, which the screen shows its progress line for, see [showingProgress]. */
+    /** ParhamNG: the updates run here, which the screen shows its progress line for, see [showingProgress]. */
     private var updatesRunning = 0
 
     /**
-     * PattNG: reads the options of an update off the main thread, once what the dialog asked to store of them before is
+     * ParhamNG: reads the options of an update off the main thread, once what the dialog asked to store of them before is
      * stored, and shows them, see [updateOptions]; a reading an option change overtook is not shown, but done again.
      */
     fun loadUpdateOptions() {
@@ -78,7 +78,7 @@ class SubscriptionUpdateViewModel(
     }
 
     /**
-     * PattNG: turns the update option [option] on or off, as [value] says: shown at once, and stored so, in its turn,
+     * ParhamNG: turns the update option [option] on or off, as [value] says: shown at once, and stored so, in its turn,
      * even when the screen closes right after; a change the storage refused is told, see [refused], and the options
      * are read anew.
      */
@@ -95,13 +95,13 @@ class SubscriptionUpdateViewModel(
         }
     }
 
-    /** PattNG: the refusal numbered [refusal] is told, see [refused]; a later one stays to be told. */
+    /** ParhamNG: the refusal numbered [refusal] is told, see [refused]; a later one stays to be told. */
     fun onRefusalShown(refusal: Int) {
         _refused.update { if (it == refusal) null else it }
     }
 
     /**
-     * PattNG: the update options as stored once what the dialog asked to store of them is, read off the main thread:
+     * ParhamNG: the update options as stored once what the dialog asked to store of them is, read off the main thread:
      * those an update reads, which the options shown differ from while a change is stored, or after one was refused.
      */
     suspend fun storedUpdateOptions(): SubscriptionUpdateOptions = optionsStorage.withLock { source.loadUpdateOptions() }
@@ -109,7 +109,7 @@ class SubscriptionUpdateViewModel(
     /**
      * Updates the subscriptions as their options say, see [SubscriptionUpdateOptions.kind]: the one of [subId] alone
      * when given, as its refresh button asks, else all of them; [onLoadingStateChanged] shows the progress of one run
-     * here, and [onUpdated] follows an update. PattNG: by the options as stored, see [storedUpdateOptions], since the
+     * here, and [onUpdated] follows an update. ParhamNG: by the options as stored, see [storedUpdateOptions], since the
      * update reads them too; the subscriptions as [storedSubscriptions] reads them, the list's once what it asked to
      * store before is stored, else as [source] reads them. The update chosen starts, and one run here ends, even when the
      * screen closes meanwhile, as one started at once did before.
@@ -178,7 +178,7 @@ class SubscriptionUpdateViewModel(
     }
 
     /**
-     * PattNG: runs [work] while the screen shows its progress line, see [onLoadingStateChanged], counted, so that an
+     * ParhamNG: runs [work] while the screen shows its progress line, see [onLoadingStateChanged], counted, so that an
      * update ending, or a start that shows none, does not hide the line of another that runs.
      */
     private suspend fun <T> showingProgress(onLoadingStateChanged: ((Boolean) -> Unit)?, work: suspend () -> T): T {
@@ -191,7 +191,7 @@ class SubscriptionUpdateViewModel(
     }
 
     /**
-     * The configs of the subscription of [subId] updated, or of all the subscriptions when null. PattNG: the one
+     * The configs of the subscription of [subId] updated, or of all the subscriptions when null. ParhamNG: the one
      * subscription as [stored] reads it.
      */
     private suspend fun updateConfigs(subId: String?, stored: suspend () -> List<SubscriptionCache>): SubscriptionUpdateResult =
@@ -205,12 +205,12 @@ class SubscriptionUpdateViewModel(
 
     /**
      * Has the update service update, then test, the subscription of [subId], or else the subscriptions that are on and
-     * have a URL, as [stored] reads them, in the background; whether it started. PattNG: a start the system refused, as
+     * have a URL, as [stored] reads them, in the background; whether it started. ParhamNG: a start the system refused, as
      * from the background, is told rather than said to run.
      */
     private suspend fun startUpdateWithTests(subId: String?, stored: suspend () -> List<SubscriptionCache>): Boolean {
         SettingsChangeManager.makeSetupGroupTab()
-        // PattNG: read off the main thread.
+        // ParhamNG: read off the main thread.
         val subIds = if (subId != null) {
             listOf(subId)
         } else {
